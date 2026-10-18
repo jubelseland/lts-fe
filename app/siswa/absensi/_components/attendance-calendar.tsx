@@ -264,7 +264,7 @@ export function AttendanceCalendar({
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-[11px] text-slate-400">
         <span>{t("student_attendance_recap")}</span>
         {todayDate ? (
-          <span className="rounded-md border border-sky-100 bg-sky-50 px-2 py-0.5 font-bold text-sky-500">
+          <span className="rounded-md border border-rose-100 bg-rose-50 px-2 py-0.5 font-bold text-[#C91D2E]">
             {t("student_attendance_today").replace("{date}", String(todayDate))}
           </span>
         ) : (

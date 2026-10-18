@@ -26,8 +26,8 @@ export function AttendanceHeader({ periodLabel, onBack }: AttendanceHeaderProps)
         </div>
       </div>
 
-      <div className="flex items-center space-x-1.5 rounded-xl border border-sky-100 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700 shadow-2xs">
-        <Calendar className="h-3.5 w-3.5 text-sky-500" />
+      <div className="flex items-center space-x-1.5 rounded-xl border border-rose-100 bg-rose-50 px-3 py-1.5 text-xs font-bold text-[#C91D2E] shadow-2xs">
+        <Calendar className="h-3.5 w-3.5 text-[#C91D2E]" />
         <span className="whitespace-nowrap">{periodLabel}</span>
       </div>
     </div>
