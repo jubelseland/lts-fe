@@ -1,0 +1,29 @@
+@keyframes progressShimmer {
+  0% {
+    opacity: 0;
+    transform: translateX(-160%);
+  }
+
+  25% {
+    opacity: 0.9;
+  }
+
+  70% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(420%);
+  }
+}
+
+.progressShimmer {
+  animation: progressShimmer 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressShimmer {
+    animation: none;
+  }
+}
