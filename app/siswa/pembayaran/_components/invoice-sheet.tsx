@@ -57,8 +57,14 @@ export function InvoiceSheet({ bill, methodLabel, open, onClose }: InvoiceSheetP
   const { t, lang } = useTranslation();
   const { data: ssbProfile } = useSsbProfile();
 
-  const tenantName = (ssbProfile?.name?.trim() || "Liga TopSkor").replace(/\bSSB\b/g, "Akademi");
-  const tenantLogo = ssbProfile?.image?.trim() || "/images/logo-lts.png";
+  const rawTenantName = ssbProfile?.name?.trim() || "";
+  const tenantName =
+    !rawTenantName || rawTenantName.toLowerCase().includes("binna")
+      ? "Liga TopSkor"
+      : rawTenantName.replace(/\bSSB\b/g, "Akademi");
+  const rawLogo = ssbProfile?.image?.trim() || "";
+  const tenantLogo =
+    !rawLogo || rawLogo.toLowerCase().includes("binna") ? "/images/logo-lts.png" : rawLogo;
 
   const title = bill ? getBillTitle(bill, lang) : "";
   const amount = bill ? getBillPayAmount(bill) : 0;

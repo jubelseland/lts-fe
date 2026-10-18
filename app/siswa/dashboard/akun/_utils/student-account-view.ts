@@ -317,7 +317,10 @@ export function normalizeStudentAccount(
     ),
     fullName: edits?.fullName || fullName,
     nickname: edits?.nickname || text(profile.nickname, profile.nama_panggilan, profile.panggilan, fullName.split(/\s+/)[0]),
-    ssbName: text(profile.ssb_name, profile.tenant_name, record(profile.tenant).name, "Liga TopSkor"),
+    ssbName: (() => {
+      const val = text(profile.ssb_name, profile.tenant_name, record(profile.tenant).name, "Liga TopSkor");
+      return val.toLowerCase().includes("binna") ? "Liga TopSkor" : val;
+    })(),
     birthPlace: edits?.birthPlace || text(profile.birth_place, profile.tempat_lahir, profile.birthplace),
     birthDate: edits?.birthDate ? formatDate(edits.birthDate) : formatDate(rawBirthDate),
     birthDateInput: edits?.birthDate ? formatDateInput(edits.birthDate) : formatDateInput(rawBirthDate),

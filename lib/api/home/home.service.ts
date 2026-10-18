@@ -28,7 +28,21 @@ export const homeService = {
       requireAuth: true,
     });
 
-    return ssbProfileResponseSchema.parse(raw);
+    const parsed = ssbProfileResponseSchema.parse(raw);
+    const rawName = parsed.data?.name?.trim() || "";
+    const isBinna = !rawName || rawName.toLowerCase().includes("binna");
+
+    return {
+      ...parsed,
+      data: {
+        ...parsed.data,
+        name: isBinna ? "Liga TopSkor" : rawName,
+        image:
+          isBinna || !parsed.data?.image || parsed.data.image.toLowerCase().includes("binna")
+            ? "/images/logo-lts.png"
+            : parsed.data.image,
+      },
+    };
   },
 
   listBanners: async () => {

@@ -441,7 +441,10 @@ export function buildCoachData(
         : user?.name
         ? user.name.split(" ")[0]
         : "Coach"),
-    ssbName: (mergedProfile?.ssb_name || "Liga TopSkor").replace(/\bSSB\b/g, "Akademi"),
+    ssbName: (() => {
+      const val = mergedProfile?.ssb_name || "Liga TopSkor";
+      return val.toLowerCase().includes("binna") ? "Liga TopSkor" : val.replace(/\bSSB\b/g, "Akademi");
+    })(),
     griisId,
     birthPlace: mergedProfile?.birth_place || mergedProfile?.tempat_lahir || "-",
     birthDate: birthDateDisplay,

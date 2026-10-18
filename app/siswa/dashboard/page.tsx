@@ -89,8 +89,13 @@ export default function StudentDashboardPage() {
     return (upcoming.length > 0 ? upcoming : sessions).slice(0, 2);
   }, [dashboardNow, studentSessionsResponse]);
 
-  const ssbName = ssbProfile?.name?.trim() || "Liga TopSkor";
-  const ssbImage = ssbProfile?.image?.trim() || "/images/logo-lts.png";
+  const rawSsbName = ssbProfile?.name?.trim() || "";
+  const ssbName =
+    !rawSsbName || rawSsbName.toLowerCase().includes("binna") ? "Liga TopSkor" : rawSsbName;
+  const ssbImage =
+    !ssbProfile?.image || ssbProfile.image.toLowerCase().includes("binna")
+      ? "/images/logo-lts.png"
+      : ssbProfile.image;
 
   const navigate = (path: string) => router.push(path);
 

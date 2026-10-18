@@ -59,8 +59,14 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
       ? billQuery.data.payments
       : [];
   const latestPayment = payments[0];
-  const tenantName = (ssbProfile?.name?.trim() || "Liga TopSkor").replace(/\bSSB\b/g, "Akademi");
-  const tenantLogo = receipt?.logo_url?.trim() || ssbProfile?.image?.trim() || "/images/logo-lts.png";
+  const rawTenantName = ssbProfile?.name?.trim() || "";
+  const tenantName =
+    !rawTenantName || rawTenantName.toLowerCase().includes("binna")
+      ? "Liga TopSkor"
+      : rawTenantName.replace(/\bSSB\b/g, "Akademi");
+  const rawLogo = receipt?.logo_url?.trim() || ssbProfile?.image?.trim() || "";
+  const tenantLogo =
+    !rawLogo || rawLogo.toLowerCase().includes("binna") ? "/images/logo-lts.png" : rawLogo;
   const paidAmount = bill
     ? bill.total_paid || getPaymentAmount(latestPayment) || bill.amount_due
     : 0;

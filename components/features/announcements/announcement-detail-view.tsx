@@ -112,8 +112,15 @@ export function AnnouncementDetailView({ announcementId }: AnnouncementDetailVie
   const title = getAnnouncementTitle(announcement, lang);
   const content = getAnnouncementContent(announcement, lang);
   const audience = getAnnouncementAudienceLabel(announcement, lang);
-  const ssbName = (ssbProfile?.name?.trim() || "Liga TopSkor").replace(/\bSSB\b/g, "Akademi");
-  const ssbLogo = ssbProfile?.image?.trim() || "/images/logo-lts.png";
+  const rawSsbName = ssbProfile?.name?.trim() || "";
+  const ssbName =
+    !rawSsbName || rawSsbName.toLowerCase().includes("binna")
+      ? "Liga TopSkor"
+      : rawSsbName.replace(/\bSSB\b/g, "Akademi");
+  const ssbLogo =
+    !ssbProfile?.image || ssbProfile.image.toLowerCase().includes("binna")
+      ? "/images/logo-lts.png"
+      : ssbProfile.image;
 
   return (
     <div className="min-h-screen bg-[#f4f7fb] pb-28 text-[#092c4d]">

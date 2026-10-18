@@ -67,7 +67,11 @@ export function InstructionView({
 }: InstructionViewProps) {
   const { t, lang } = useTranslation();
   const { data: ssbProfile } = useSsbProfile();
-  const tenantName = (ssbProfile?.name?.trim() || "Liga TopSkor").replace(/\bSSB\b/g, "Akademi");
+  const rawTenantName = ssbProfile?.name?.trim() || "";
+  const tenantName =
+    !rawTenantName || rawTenantName.toLowerCase().includes("binna")
+      ? "Liga TopSkor"
+      : rawTenantName.replace(/\bSSB\b/g, "Akademi");
   const [copied, setCopied] = useState(false);
   const title = getBillTitle(bill, lang);
   const billName = bill.bill_type?.name?.trim() || title;

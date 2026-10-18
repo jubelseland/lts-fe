@@ -59,9 +59,15 @@ export default function TeacherDashboardPage() {
     handleKuFilterChange,
   } = useDashboardData();
   const { data: ssbProfile } = useSsbProfile();
-  const rawSsbName = ssbProfile?.name?.trim() || "Liga TopSkor";
-  const ssbName = rawSsbName.replace(/\bSSB\b/g, "Akademi");
-  const ssbImage = ssbProfile?.image?.trim() || "/images/logo-lts.png";
+  const rawSsbName = ssbProfile?.name?.trim() || "";
+  const ssbName =
+    !rawSsbName || rawSsbName.toLowerCase().includes("binna")
+      ? "Liga TopSkor"
+      : rawSsbName.replace(/\bSSB\b/g, "Akademi");
+  const ssbImage =
+    !ssbProfile?.image || ssbProfile.image.toLowerCase().includes("binna")
+      ? "/images/logo-lts.png"
+      : ssbProfile.image;
 
   if (selectedMaterialSession) {
     return (
