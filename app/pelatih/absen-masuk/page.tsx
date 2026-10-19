@@ -867,7 +867,7 @@ export default function CoachAttendanceDashboard() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-screen bg-slate-50">
-          <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#C91D2E]" />
         </div>
       }
     >

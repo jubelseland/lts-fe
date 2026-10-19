@@ -140,7 +140,7 @@ function Toaster({ ...props }: ToasterProps) {
         error: <ErrorIcon />,
         info: <InfoIcon />,
         warning: <WarningIcon />,
-        loading: <Loader2 className="h-[18px] w-[18px] animate-spin text-sky-600" />,
+        loading: <Loader2 className="h-[18px] w-[18px] animate-spin text-[#C91D2E]" />,
       }}
       position="top-center"
       offset="calc(var(--safe-top) + 20px)"
