@@ -100,7 +100,7 @@ export default function StudentDashboardPage() {
   const navigate = (path: string) => router.push(path);
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-white text-slate-800 pb-28">
+    <div className="flex flex-col w-full min-h-screen bg-[#F4F6F9] text-slate-800 pb-36">
       <DashboardHeader
         ssbName={ssbName}
         ssbImage={ssbImage}

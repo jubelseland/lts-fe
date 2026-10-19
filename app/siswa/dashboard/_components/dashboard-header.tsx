@@ -47,16 +47,18 @@ export function DashboardHeader({
           className="flex min-w-0 cursor-pointer touch-manipulation items-center space-x-2 border-0 bg-transparent p-0 text-left sm:space-x-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#C91D2E]"
           aria-label={`Buka profil ${ssbName}`}
         >
-          <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-emerald-400 to-yellow-400 p-0.5 shadow-md flex items-center justify-center overflow-hidden flex-shrink-0">
+          <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white p-1 shadow-md flex items-center justify-center overflow-hidden flex-shrink-0 border-2 border-white/80">
             <Image
               fill
               unoptimized
-              src={toPwaMediaUrl(ssbImage) || "/bb.png"}
+              src={toPwaMediaUrl(ssbImage) || "/images/logo-lts.png"}
               alt={`Logo ${ssbName}`}
               sizes="48px"
-              className="w-full h-full object-cover rounded-full bg-white"
+              className="w-full h-full object-contain p-0.5"
               onError={(event) => {
-                if (event.currentTarget.src !== "/bb.png") event.currentTarget.src = "/bb.png";
+                if (event.currentTarget.src !== "/images/logo-lts.png") {
+                  event.currentTarget.src = "/images/logo-lts.png";
+                }
               }}
             />
           </div>
