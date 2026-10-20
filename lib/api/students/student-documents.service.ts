@@ -1,5 +1,5 @@
 import { fetchApi } from "@/lib/api/core/api";
-import { getApiBaseUrl } from "@/lib/auth/config";
+import { getApiBaseUrl, getBrowserApiOrigin } from "@/lib/auth/config";
 import { tokenStore } from "@/lib/auth/token";
 import { usePwaUserStore } from "@/store/pwa-user-store";
 import {
@@ -141,17 +141,38 @@ export const studentDocumentsService = {
   ): Promise<StudentDocumentDownload> {
     const token = tokenStore.get();
     const activeActor = usePwaUserStore.getState().user?.active_actor;
-    const response = await fetch(
-      `${getApiBaseUrl()}/api/v1/pwa/student/documents/${encodeURIComponent(documentId)}/download`,
-      {
+    const origin = getBrowserApiOrigin();
+    const primaryUrl = `${origin}/api/v1/pwa/student/documents/${encodeURIComponent(documentId)}/download`;
+    const headers = {
+      Accept: "application/pdf,image/*,application/octet-stream,*/*",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(activeActor ? { "X-Active-Actor": activeActor } : {}),
+    };
+
+    let response: Response;
+    try {
+      response = await fetch(primaryUrl, {
         method: "GET",
-        headers: {
-          Accept: "application/pdf,image/*,application/octet-stream,*/*",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...(activeActor ? { "X-Active-Actor": activeActor } : {}),
-        },
-      },
-    );
+        headers,
+      });
+    } catch {
+      // If fetching via same-origin rewrite failed and origin was empty, try direct base URL
+      if (!origin) {
+        try {
+          response = await fetch(
+            `${getApiBaseUrl()}/api/v1/pwa/student/documents/${encodeURIComponent(documentId)}/download`,
+            {
+              method: "GET",
+              headers,
+            },
+          );
+        } catch {
+          throw new Error("Tidak dapat terhubung ke server untuk mengunduh dokumen. Pastikan koneksi internet aktif.");
+        }
+      } else {
+        throw new Error("Tidak dapat terhubung ke server untuk mengunduh dokumen. Pastikan koneksi internet aktif.");
+      }
+    }
 
     if (!response.ok) {
       if (response.status === 401) {
