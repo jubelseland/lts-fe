@@ -100,8 +100,8 @@ export function DashboardMenu({ onNavigate }: DashboardMenuProps) {
 
   return (
     <section className="px-5 mb-8" aria-label={t("dash_menu_title")}>
-      <div className="w-full rounded-[24px] border border-slate-100 bg-white p-4.5 sm:p-5 shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
-        <h3 className="text-base font-bold text-slate-800 mb-4">
+      <div className="w-full rounded-[20px] border border-[#E4E4E7] bg-white p-4.5 sm:p-5 shadow-[0_4px_16px_rgba(24,24,27,0.04)]">
+        <h3 className="text-base font-bold text-[#27272A] mb-4">
           {t("dash_menu_title")}
         </h3>
         <div className="grid grid-cols-4 gap-y-5 gap-x-2 text-center">
@@ -115,14 +115,14 @@ export function DashboardMenu({ onNavigate }: DashboardMenuProps) {
                 className="flex flex-col items-center group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 rounded-xl"
               >
                 <div
-                  className={`w-13 h-13 sm:w-14 sm:h-14 ${item.bgColor} active:scale-95 transition-all duration-150 rounded-[18px] flex items-center justify-center shadow-xs border ${item.borderColor} mb-1.5`}
+                  className={`w-13 h-13 sm:w-14 sm:h-14 ${item.bgColor} active:scale-95 transition-all duration-150 rounded-[20px] flex items-center justify-center border ${item.borderColor} mb-1.5`}
                 >
                   <Icon
-                    className={`w-6 h-6 ${item.color} transition-transform duration-200 group-hover:scale-110`}
-                    strokeWidth={2.2}
+                    className={`w-5.5 h-5.5 ${item.color} transition-transform duration-200 group-hover:scale-105`}
+                    strokeWidth={2}
                   />
                 </div>
-                <span className="text-[12px] font-semibold text-slate-700 leading-tight">
+                <span className="text-[12px] font-medium text-slate-700 leading-tight">
                   {item.label}
                 </span>
               </button>

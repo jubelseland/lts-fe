@@ -26,7 +26,7 @@
   inset: 0;
   display: flex;
   pointer-events: none;
-  filter: drop-shadow(0 -4px 12px rgb(15 23 42 / 10%));
+  filter: drop-shadow(0 -4px 16px rgba(24, 24, 27, 0.04));
 }
 
 .plateSide {
@@ -78,21 +78,21 @@
   padding: 0.35rem 0.2rem;
   border: 0;
   background: transparent;
-  color: #94a3b8;
+  color: #71717A;
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tab[data-active="true"] {
-  color: #C91D2E;
+  color: #C8102E;
 }
 
 .tab:focus-visible {
   border-radius: 0.85rem;
   box-shadow:
     0 0 0 2px #fff,
-    0 0 0 4px #C91D2E;
+    0 0 0 4px #C8102E;
 }
 
 .iconWrap {
@@ -136,7 +136,7 @@
   justify-content: center;
   padding: 0 0.25rem;
   border-radius: 999px;
-  background: #C91D2E;
+  background: #C8102E;
   box-shadow: 0 0 0 2px #fff;
   color: #fff;
   font-size: 0.5625rem;
@@ -160,9 +160,9 @@
   place-items: center;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, #C91D2E, #9B1422);
+  background: linear-gradient(135deg, #C8102E, #A30D26);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgb(201 29 46 / 32%);
+  box-shadow: 0 6px 16px rgba(200, 16, 46, 0.32);
   cursor: pointer;
   outline: none;
   transform: translate(-50%, -50%);
@@ -176,9 +176,9 @@
 
 .fab:focus-visible {
   box-shadow:
-    0 6px 16px rgb(201 29 46 / 32%),
+    0 6px 16px rgba(200, 16, 46, 0.32),
     0 0 0 3px #fff,
-    0 0 0 5px #C91D2E;
+    0 0 0 5px #C8102E;
 }
 
 .fab:active {
@@ -187,11 +187,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .tab:hover {
-    color: #475569;
+    color: #27272A;
   }
 
   .tab[data-active="true"]:hover {
-    color: #C91D2E;
+    color: #C8102E;
   }
 }
 

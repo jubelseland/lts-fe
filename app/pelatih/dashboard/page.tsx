@@ -81,7 +81,7 @@ export default function TeacherDashboardPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-dvh bg-white text-slate-800 pb-28 select-none font-sans">
+    <div className="flex flex-col min-h-dvh bg-[#F4F4F5] text-[#27272A] pb-28 select-none font-sans">
       <DashboardHeader
         isStaff={isStaff}
         ssbName={ssbName}

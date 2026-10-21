@@ -44,22 +44,22 @@ export function DashboardAnnouncement({ onOpen }: DashboardAnnouncementProps) {
     <div className="mb-8 px-5">
       {isLoading ? (
         <div
-          className="h-44 animate-pulse rounded-3xl bg-slate-100"
+          className="h-44 animate-pulse rounded-[20px] bg-[#E4E4E7]"
           aria-label="Memuat pengumuman"
         />
       ) : isError ? (
-        <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center">
+        <div className="rounded-[20px] border border-[#E4E4E7] bg-white px-5 py-7 text-center shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
           <Megaphone
-            className="mx-auto mb-2 h-6 w-6 text-slate-300"
+            className="mx-auto mb-2 h-6 w-6 text-[#A1A1AA]"
             aria-hidden="true"
           />
-          <p className="text-xs font-semibold text-slate-500">
+          <p className="text-xs font-semibold text-[#27272A]">
             Pengumuman belum dapat dimuat
           </p>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="mt-3 text-[11px] font-bold text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="mt-3 text-[11px] font-bold text-[#C8102E] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8102E]"
           >
             Coba lagi
           </button>
@@ -67,7 +67,7 @@ export function DashboardAnnouncement({ onOpen }: DashboardAnnouncementProps) {
       ) : activeAnnouncement ? (
         <div
           data-allow-tab-swipe
-          className="relative touch-pan-y overflow-hidden rounded-3xl shadow-lg shadow-blue-600/20"
+          className="relative touch-pan-y overflow-hidden rounded-[20px] shadow-[0_4px_16px_rgba(24,24,27,0.06)]"
           {...swipeHandlers}
         >
           <div
@@ -88,32 +88,35 @@ export function DashboardAnnouncement({ onOpen }: DashboardAnnouncementProps) {
               return (
                 <div
                   key={announcement.id}
-                  className={`relative min-w-full shrink-0 bg-linear-to-br from-[#C91D2E] to-[#9B1422] p-5 text-white ${
+                  className={`relative min-w-full shrink-0 p-5 text-white ${
                     announcements.length > 1 ? "pb-10" : ""
                   }`}
-                  style={{ width: getSwipePanelWidth(announcements.length) }}
+                  style={{
+                    width: getSwipePanelWidth(announcements.length),
+                    background: "linear-gradient(115deg, #A30D26 0%, #C8102E 58%, #D52B45 100%)",
+                  }}
                   aria-hidden={announcement.id === activeAnnouncement.id ? undefined : true}
                 >
                   <div className="relative z-10">
-                    <div className="mb-2 flex items-center gap-1.5 opacity-90">
-                      <Megaphone
-                        className="h-4 w-4 text-yellow-300"
-                        aria-hidden="true"
-                      />
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-yellow-300">
+                    <div className="mb-2.5 flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                        <Megaphone
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
                         {t("dash_announcement")}
                       </span>
                     </div>
                     <h4 className="mb-2 line-clamp-2 text-lg font-bold leading-tight">
                       {title}
                     </h4>
-                    <p className="mb-4 line-clamp-2 pr-8 text-xs leading-relaxed text-rose-100 opacity-90">
+                    <p className="mb-4 line-clamp-2 pr-8 text-xs leading-relaxed text-white/85">
                       {excerpt || "Buka detail untuk membaca pengumuman lengkap."}
                     </p>
                     <button
                       type="button"
                       onClick={() => onOpen(announcement.id)}
-                      className="flex w-fit cursor-pointer items-center gap-1 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#C91D2E] shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#C91D2E]"
+                      className="flex w-fit cursor-pointer items-center gap-1 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#C8102E] shadow-xs transition-colors hover:bg-[#FCE7EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#C8102E]"
                     >
                       Lihat Detail <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -150,15 +153,15 @@ export function DashboardAnnouncement({ onOpen }: DashboardAnnouncementProps) {
           )}
         </div>
       ) : (
-        <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center">
+        <div className="rounded-[20px] border border-dashed border-[#E4E4E7] bg-white px-5 py-7 text-center shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
           <Megaphone
-            className="mx-auto mb-2 h-6 w-6 text-slate-300"
+            className="mx-auto mb-2 h-6 w-6 text-[#A1A1AA]"
             aria-hidden="true"
           />
-          <p className="text-xs font-semibold text-slate-500">
+          <p className="text-xs font-semibold text-[#27272A]">
             Belum ada pengumuman
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-[#71717A]">
             Info terbaru dari akademi akan tampil di sini.
           </p>
         </div>
