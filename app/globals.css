@@ -52,25 +52,25 @@
   height: var(--app-height, 100dvh);
   transform: translateX(-50%);
   overflow: hidden;
-  background-color: #ffffff !important;
+  background-color: #f5f7fa !important;
 }
 
-/* Auth shell: pure uniform white #ffffff across all screens */
+/* Auth shell: uniform #f5f7fa across all screens */
 html[data-route="auth"],
 html[data-route="auth"] body {
-  background-color: #ffffff !important;
+  background-color: #f5f7fa !important;
   background-image: none !important;
 }
 
 html[data-route="auth"] body > div {
-  background-color: #ffffff !important;
+  background-color: #f5f7fa !important;
 }
 
 @media (min-width: 769px) {
   html[data-route="auth"],
   html[data-route="auth"] body,
   html[data-route="auth"] body > div {
-    background-color: #ffffff !important;
+    background-color: #f5f7fa !important;
   }
 }
 

@@ -159,16 +159,18 @@ export default function AuthPage() {
   }, [view]);
 
   return (
-    <div className="auth-screen flex min-h-0 w-full flex-col overflow-hidden font-sans select-none overscroll-none bg-white">
+    <div className="auth-screen flex min-h-0 w-full flex-col overflow-hidden font-sans select-none overscroll-none bg-[#f5f7fa]">
       {/* VIEW 1: WELCOME / LANDING SCREEN */}
       {view === "welcome" && (
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-7 pt-[calc(var(--safe-top)+0.75rem)] text-slate-800 animate-in fade-in duration-300 bg-white">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-7 pt-[calc(var(--safe-top)+0.75rem)] text-slate-800 animate-in fade-in duration-300 bg-[#f5f7fa]">
           {/* Top Title / Branding */}
           <div className="text-center flex flex-col items-center">
-            <span className="text-3xl sm:text-4xl font-black tracking-wider uppercase italic text-[#C91D2E]">
-              LIGA TOPSKOR
-            </span>
-            <div className="mt-1.5 flex items-center space-x-1 bg-[#C91D2E]/10 px-3.5 py-1 rounded-full border border-[#C91D2E]/20">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#C91D2E] leading-tight">
+              Ekosistem Digital
+              <br />
+              Sepak Bola Terlengkap
+            </h1>
+            <div className="mt-2 flex items-center space-x-1 bg-[#C91D2E]/10 px-3.5 py-1 rounded-full border border-[#C91D2E]/20">
               <Sparkles className="w-3.5 h-3.5 text-[#C91D2E]" />
               <span className="text-[10px] uppercase tracking-widest font-bold text-[#C91D2E]">
                 Football Academy
@@ -189,15 +191,10 @@ export default function AuthPage() {
           </div>
 
           {/* In-flow CTA — sits above Safari/Chrome toolbar, not under it */}
-          <div className={`-mx-7 px-7 pt-4 bg-white ${ctaPad}`}>
+          <div className={`-mx-7 px-7 pt-4 bg-[#f5f7fa] ${ctaPad}`}>
             <div className="text-center flex flex-col items-center space-y-5">
-              <div className="space-y-2 max-w-sm px-2">
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#C91D2E]">
-                  Ekosistem Digital
-                  <br />
-                  Sepak Bola Terlengkap
-                </h2>
-                <p className="text-xs text-slate-600 font-normal leading-relaxed">
+              <div className="max-w-sm px-2">
+                <p className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
                   Modernisasi akademi, pantau perkembangan pemain, dan daftar kompetisi bergengsi secara terpadu.
                 </p>
               </div>
@@ -233,11 +230,17 @@ export default function AuthPage() {
             <div className="w-9" />
           </div>
 
-          <div className="auth-hero pointer-events-none shrink-0 flex flex-col items-center justify-start px-5 pt-6 pb-4 text-center">
-            <h2 className="text-2xl font-black italic tracking-wider uppercase text-[#C91D2E]">
-              LIGA TOPSKOR
-            </h2>
-            <p className="text-xs text-slate-500 mt-1 font-medium">
+          <div className="auth-hero pointer-events-none shrink-0 flex flex-col items-center justify-start px-5 pt-2 pb-2 text-center">
+            <Image
+              src="/images/logo-lts.png"
+              alt="Logo Liga TopSkor"
+              width={240}
+              height={138}
+              priority
+              quality={100}
+              className="w-44 sm:w-48 h-auto object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.05)]"
+            />
+            <p className="text-xs text-slate-500 mt-2.5 font-medium">
               Enter your credentials to continue your activity
             </p>
           </div>

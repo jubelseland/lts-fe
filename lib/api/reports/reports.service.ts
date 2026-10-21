@@ -1,5 +1,5 @@
 import { fetchApi } from "@/lib/api/core/api";
-import { getApiBaseUrl } from "@/lib/auth/config";
+import { getApiBaseUrl, getBrowserApiOrigin } from "@/lib/auth/config";
 import { tokenStore } from "@/lib/auth/token";
 import { usePwaUserStore } from "@/store/pwa-user-store";
 import {
@@ -107,16 +107,36 @@ export const reportsService = {
     originalName?: string | null,
   ): Promise<StudentReportDownload> => {
     const token = tokenStore.get();
-    const response = await fetch(
-      `${getApiBaseUrl()}/api/v1/pwa/student/reports/${encodeURIComponent(reportId)}/download`,
-      {
+    const origin = getBrowserApiOrigin();
+    const primaryUrl = `${origin}/api/v1/pwa/student/reports/${encodeURIComponent(reportId)}/download`;
+    const headers = {
+      Accept: "application/pdf,image/*,application/octet-stream,*/*",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    let response: Response;
+    try {
+      response = await fetch(primaryUrl, {
         method: "GET",
-        headers: {
-          Accept: "application/pdf,image/*,application/octet-stream,*/*",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      },
-    );
+        headers,
+      });
+    } catch {
+      if (!origin) {
+        try {
+          response = await fetch(
+            `${getApiBaseUrl()}/api/v1/pwa/student/reports/${encodeURIComponent(reportId)}/download`,
+            {
+              method: "GET",
+              headers,
+            },
+          );
+        } catch {
+          throw new Error("Tidak dapat terhubung ke server untuk mengunduh raport. Pastikan koneksi internet aktif.");
+        }
+      } else {
+        throw new Error("Tidak dapat terhubung ke server untuk mengunduh raport. Pastikan koneksi internet aktif.");
+      }
+    }
 
     if (!response.ok) {
       if (response.status === 401) {

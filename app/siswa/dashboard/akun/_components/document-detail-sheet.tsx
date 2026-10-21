@@ -45,14 +45,10 @@ export function DocumentDetailSheet({
       open
       onClose={onClose}
       labelledBy="student-document-detail-title"
-      fullScreen={isFullscreen}
-      className={`overflow-hidden transition-[height,border-radius] duration-300 ease-out ${isFullscreen ? "h-dvh rounded-none border-0" : ""}`}
+      fullScreen
     >
       <div className="pr-10">
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600">
-          {t("profile_documents_kicker")}
-        </p>
-        <h2 id="student-document-detail-title" className="mt-1 text-xl font-black tracking-tight text-slate-900">
+        <h2 id="student-document-detail-title" className="text-xl font-black tracking-tight text-slate-900">
           {detail?.label ?? t("profile_documents_detail_title")}
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-slate-400">
