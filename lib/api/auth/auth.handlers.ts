@@ -35,6 +35,7 @@ import {
 import { tokenStore } from "@/lib/auth/token";
 import { authService } from "./auth.service";
 import { homePathForUser } from "@/lib/nav/role-nav";
+import { parseSubscription } from "@/lib/subscription/rules";
 
 export { homePathForUser };
 
@@ -365,6 +366,7 @@ export function toLoginResponse(
       roles: data.roles || rawUser?.roles,
       active_actor: resolvedActor,
       profiles: data.profiles || rawUser?.profiles,
+      subscription: parseSubscription(data?.subscription),
     },
   });
 }
@@ -413,6 +415,7 @@ export async function meRequest(): Promise<AuthUser> {
       roles: data.roles || rawUser?.roles,
       active_actor: data?.active_actor || rawUser?.active_actor,
       profiles: data.profiles || rawUser?.profiles,
+      subscription: parseSubscription(data?.subscription),
     };
 
     return authUserSchema.parse(userPayload);

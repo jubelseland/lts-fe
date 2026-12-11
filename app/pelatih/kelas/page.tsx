@@ -17,6 +17,7 @@ import { useCoachSquads, useStaffOrCoachProfile, useCoachSessions, useCoachProfi
 import { useCoachSchedules } from "@/lib/api/schedules/use-schedules";
 import { useEmployeeSquads, useEmployeeSessionFilters, useEmployeeSessions } from "@/lib/api/employee/use-employee";
 import { usePwaUserStore } from "@/store/pwa-user-store";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 
 export function isUuid(val?: string | null): boolean {
   if (!val || typeof val !== "string") return false;
@@ -63,6 +64,7 @@ function extractPersonName(val: any): string | null {
 export default function TeacherClassesPage() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { canOpen } = useSubscription();
 
   const user = usePwaUserStore((state) => state.user);
   const isEmployee =
@@ -440,6 +442,7 @@ export default function TeacherClassesPage() {
         <Users className="w-3.5 h-3.5" />
         <span>{t("coach_class_roster") || "Susunan Pemain"}</span>
       </button>
+      {canOpen("/pelatih/absensi") && (
       <button 
         onClick={() => router.push(`/pelatih/absensi?kelas=${clsId}`)}
         className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2.5 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center space-x-1.5 border border-emerald-200 cursor-pointer active:scale-95"
@@ -447,6 +450,8 @@ export default function TeacherClassesPage() {
         <ClipboardCheck className="w-3.5 h-3.5" />
         <span>{t("coach_class_attendance") || "Presensi"}</span>
       </button>
+      )}
+      {canOpen("/pelatih/materi") && (
       <button 
         onClick={() => router.push(`/pelatih/materi?kelas=${clsId}`)}
         className="bg-blue-50 hover:bg-blue-100 text-blue-700 py-2.5 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center space-x-1.5 border border-blue-200 cursor-pointer active:scale-95"
@@ -454,6 +459,8 @@ export default function TeacherClassesPage() {
         <BookOpen className="w-3.5 h-3.5" />
         <span>{t("coach_class_formation") || "Materi & Taktik"}</span>
       </button>
+      )}
+      {canOpen("/pelatih/cidera") && (
       <button 
         onClick={() => router.push("/pelatih/cidera")}
         className="bg-rose-50 hover:bg-rose-100 text-rose-700 py-2.5 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center space-x-1.5 border border-rose-200 cursor-pointer active:scale-95"
@@ -461,6 +468,7 @@ export default function TeacherClassesPage() {
         <ClipboardCheck className="w-3.5 h-3.5" />
         <span>{t("coach_class_injury_report") || "Laporan Medis"}</span>
       </button>
+      )}
     </div>
   );
 

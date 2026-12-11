@@ -28,6 +28,11 @@ function billPaymentUrl(data) {
   return isBillPayment ? "/siswa/pembayaran?bill=" + encodeURIComponent(data.source_id) : "";
 }
 
+// Pengingat langganan hanya untuk admin SSB dan tidak punya halaman di PWA: buka daftar notifikasinya.
+function subscriptionReminderUrl(data) {
+  return data?.type === "subscription_reminder" ? "/pelatih/notifikasi" : "";
+}
+
 self.addEventListener("push", (event) => {
   // Hentikan listener bawaan Firebase SDK agar tidak memunculkan notifikasi mentah dengan tag <p>
   event.stopImmediatePropagation();
@@ -68,6 +73,7 @@ self.addEventListener("push", (event) => {
     const badge = origin ? `${origin}/favicon-32x32.png` : "/favicon-32x32.png";
 
     const url =
+      subscriptionReminderUrl(raw.data) ||
       raw.data?.click_action ||
       raw.data?.url ||
       billPaymentUrl(raw.data) ||
@@ -176,6 +182,7 @@ messaging.onBackgroundMessage((payload) => {
   const badge = origin ? `${origin}/favicon-32x32.png` : "/favicon-32x32.png";
 
   const url =
+    subscriptionReminderUrl(payload.data) ||
     payload.data?.click_action ||
     payload.data?.url ||
     billPaymentUrl(payload.data) ||

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Subscription } from "@/lib/subscription/rules";
 
 export const userRoleSchema = z.enum(["student", "teacher", "parent", "pelatih", "siswa", "admin", "employee"]);
 
@@ -12,6 +13,7 @@ export const authUserSchema = z.object({
   active_actor: z.string().optional(),
   avatar_url: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
+  subscription: z.custom<Subscription | null>().optional(),
   profiles: z.object({
     student: z.any().nullable().optional(),
     employee: z.any().nullable().optional(),

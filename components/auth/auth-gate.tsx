@@ -6,6 +6,7 @@ import { usePwaUserStore, hasAuthSession } from "@/store/pwa-user-store";
 import { tokenStore } from "@/lib/auth/token";
 import { homePathForUser } from "@/lib/nav/role-nav";
 import { IdleSessionHost } from "@/components/auth/idle-session-host";
+import { SubscriptionGate } from "@/components/subscription/subscription-gate";
 
 export function AuthGate({
   children,
@@ -109,7 +110,7 @@ export function AuthGate({
 
   return (
     <>
-      {children}
+      <SubscriptionGate>{children}</SubscriptionGate>
       <IdleSessionHost />
     </>
   );

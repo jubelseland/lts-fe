@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Users, HeartPulse, Headphones, Info } from "lucide-react";
 import { MobileDock } from "@/components/layouts/mobile-dock";
 import { useTranslation } from "@/store/i18n-store";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 
 export default function SemuaFiturPage() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { canOpen } = useSubscription();
   return (
     <div className="flex flex-col w-full min-h-screen bg-slate-50 text-slate-800 pb-24">
       {/* HEADER */}
@@ -45,6 +47,7 @@ export default function SemuaFiturPage() {
             </div>
 
             {/* Menu Klinik Cidera */}
+            {canOpen("/siswa/cidera") && (
             <div
               className="flex flex-col items-center gap-2 cursor-pointer group"
               onClick={() => router.push("/siswa/cidera")}
@@ -56,6 +59,7 @@ export default function SemuaFiturPage() {
                 {t("dash_menu_cidera")}
               </span>
             </div>
+            )}
           </div>
         </div>
 

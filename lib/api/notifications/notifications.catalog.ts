@@ -370,7 +370,15 @@ function matchKind(haystack: string): NotificationKind | null {
   return null;
 }
 
+/** Pengingat langganan (admin SSB): tidak ada halaman invoice di PWA, cukup tampilkan isinya. */
+function isSubscriptionReminder(notification: PwaNotification) {
+  return [notification.type, notification.notification_type, nestedData(notification)?.type].includes(
+    "subscription_reminder",
+  );
+}
+
 export function getNotificationKind(notification: PwaNotification): NotificationKind {
+  if (isSubscriptionReminder(notification)) return "general";
   const data = nestedData(notification);
   const typed = [
     notification.type,
@@ -692,6 +700,7 @@ export function getNotificationHref(
   prefix: RolePathPrefix = "/siswa",
   options?: NotificationHrefOptions,
 ) {
+  if (isSubscriptionReminder(notification)) return null;
   if (getNotificationKind(notification) === "announcement") {
     return announcementHref(notification, prefix, options);
   }

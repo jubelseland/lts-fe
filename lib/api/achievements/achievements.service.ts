@@ -1,4 +1,5 @@
 import { fetchApi } from "@/lib/api/core/api";
+import { guardedFetch } from "@/lib/subscription/guard";
 import { getApiBaseUrl } from "@/lib/auth/config";
 import { tokenStore } from "@/lib/auth/token";
 import { getMockStudentAchievement, getMockStudentAchievements } from "./achievements.mock";
@@ -67,7 +68,7 @@ function certificateCandidates(path: string, achievementId?: string | null) {
 
 async function fetchAsImage(url: string) {
   const token = tokenStore.get();
-  const response = await fetch(url, {
+  const response = await guardedFetch(url, {
     method: "GET",
     headers: {
       Accept: "image/*,application/octet-stream,*/*",

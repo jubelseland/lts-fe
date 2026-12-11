@@ -4,6 +4,8 @@ import { MobileDock } from "@/components/layouts/mobile-dock";
 import { HomeBannerCarousel } from "@/components/features/student/home-banner-carousel";
 import { SquadSelectionModal } from "@/app/pelatih/jadwal/_components/squad-selection-modal";
 import { useSsbProfile } from "@/lib/api/home/use-home";
+import { RenewalBanner } from "@/components/subscription/renewal-banner";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 import { DashboardHeader } from "./_components/dashboard-header";
 import { QuickActions } from "./_components/quick-actions";
 import { StaffSquadBanner } from "./_components/staff-squad-banner";
@@ -59,6 +61,7 @@ export default function TeacherDashboardPage() {
     handleKuFilterChange,
   } = useDashboardData();
   const { data: ssbProfile } = useSsbProfile();
+  const { has } = useSubscription();
   const rawSsbName = ssbProfile?.name?.trim() || "";
   const ssbName =
     !rawSsbName || rawSsbName.toLowerCase().includes("binna")
@@ -98,6 +101,7 @@ export default function TeacherDashboardPage() {
       </DashboardHeader>
 
       <main className="relative z-20 -mt-10 space-y-6 px-5">
+        <RenewalBanner />
         <QuickActions
           pendingLeavesCount={pendingLeavesCount}
           pendingInjuriesCount={pendingInjuriesCount}
@@ -108,13 +112,15 @@ export default function TeacherDashboardPage() {
         />
 
         {/* PILIHAN TIM / SKUAD UNTUK OFFICIAL (STAFF) */}
-        {isStaff && (
+        {isStaff && has("training") && (
           <StaffSquadBanner
             currentSquad={currentSquad}
             onOpenModal={() => setIsSquadModalOpen(true)}
           />
         )}
 
+        {has("training") && (
+          <>
         <DailySummary
           totalActivePlayers={totalActiveSquads}
           presentPlayers={sessionStudentStats.presentPlayers}
@@ -143,16 +149,22 @@ export default function TeacherDashboardPage() {
           selectedSquadId={isStaff ? selectedSquadId : undefined}
           selectedAgeClassId={isStaff ? selectedAgeClassId : undefined}
         />
+          </>
+        )}
 
-        <LeavePreview
-          leaves={studentLeaves}
-          isLoading={isStudentLeavesLoading}
-          onOpenLeaves={() => router.push("/pelatih/izin")}
-        />
+        {has("personnel_attendance") && (
+          <LeavePreview
+            leaves={studentLeaves}
+            isLoading={isStudentLeavesLoading}
+            onOpenLeaves={() => router.push("/pelatih/izin")}
+          />
+        )}
 
-        <AnnouncementPreview
-          onOpen={(id) => router.push(`/pelatih/pengumuman/${id}`)}
-        />
+        {has("announcement") && (
+          <AnnouncementPreview
+            onOpen={(id) => router.push(`/pelatih/pengumuman/${id}`)}
+          />
+        )}
       </main>
 
       {/* SQUAD SELECTION MODAL (OFFICIAL / STAFF) */}

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { fetchApi } from "@/lib/api/core/api";
+import { guardedFetch } from "@/lib/subscription/guard";
 import { usePwaUserStore } from "@/store/pwa-user-store";
 import { tokenStore } from "@/lib/auth/token";
 import { getApiBaseUrl } from "@/lib/auth/config";
@@ -241,7 +242,7 @@ export const schedulesService = {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
-    const response = await fetch(primaryUrl, {
+    const response = await guardedFetch(primaryUrl, {
       method: "GET",
       headers,
     });

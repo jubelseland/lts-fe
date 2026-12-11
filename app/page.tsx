@@ -270,7 +270,7 @@ export default function AuthPage() {
             <form onSubmit={handleLogin} className="space-y-3">
               <div>
                 <label className="text-xs font-bold text-slate-600 ml-1 mb-1 block">
-                  Email / NIK / Username
+                  Email / NISN / Username
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">

@@ -2,6 +2,7 @@
 import { usePwaUserStore } from "@/store/pwa-user-store";
 import { tokenStore } from "@/lib/auth/token";
 import { getBrowserApiOrigin } from "@/lib/auth/config";
+import { guardedFetch } from "@/lib/subscription/guard";
 
 interface FetchOptions extends RequestInit {
   requireAuth?: boolean;
@@ -66,13 +67,15 @@ export async function fetchApi<T>(
 
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await guardedFetch(url, {
       ...customOptions,
       headers,
     });
   } catch {
+    // Named after the URL that was actually requested, so it follows each server's env.
+    const host = new URL(url, globalThis.location?.origin).host;
     const apiError: any = new Error(
-      "Tidak bisa terhubung ke server. Coba lagi, atau buka apps di https://app-dev.jubelse.com.",
+      `Tidak bisa terhubung ke server ${host}. Periksa koneksi internet lalu coba lagi.`,
     );
     apiError.status = 0;
     throw apiError;

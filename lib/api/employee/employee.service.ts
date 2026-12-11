@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { fetchApi } from "@/lib/api/core/api";
+import { guardedFetch } from "@/lib/subscription/guard";
 import { tokenStore } from "@/lib/auth/token";
 import { getApiBaseUrl } from "@/lib/auth/config";
 import { usePwaUserStore } from "@/store/pwa-user-store";
@@ -599,14 +600,14 @@ export const employeeService = {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
-    let response = await fetch(primaryUrl, {
+    let response = await guardedFetch(primaryUrl, {
       method: "GET",
       headers,
     });
 
     if (!response.ok && (response.status === 404 || response.status === 405)) {
       const fallbackUrl = `${baseUrl}/pwa/employee/sessions/${sessionId}/attendance/qr/download`;
-      response = await fetch(fallbackUrl, {
+      response = await guardedFetch(fallbackUrl, {
         method: "GET",
         headers,
       });

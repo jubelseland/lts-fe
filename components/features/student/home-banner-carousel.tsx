@@ -6,6 +6,7 @@ import { useEffect, useMemo, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ImageOff, RefreshCw } from "lucide-react";
 import { useHomeBanners } from "@/lib/api/home/use-home";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 import { stripHtml, getLocalizedText } from "@/lib/api/home/home.catalog";
 import {
   getSwipePanelWidth,
@@ -36,7 +37,13 @@ interface HomeBannerCarouselProps {
   detailBasePath?: "/siswa/banner" | "/pelatih/banner";
 }
 
-export function HomeBannerCarousel({ detailBasePath = "/siswa/banner" }: HomeBannerCarouselProps) {
+/** Banner termasuk modul public_content: tanpa modul itu endpoint-nya tidak dipanggil. */
+export function HomeBannerCarousel(props: HomeBannerCarouselProps) {
+  const { has } = useSubscription();
+  return has("public_content") ? <HomeBannerSlides {...props} /> : null;
+}
+
+function HomeBannerSlides({ detailBasePath = "/siswa/banner" }: HomeBannerCarouselProps) {
   const router = useRouter();
   const { data, isLoading, isError, refetch } = useHomeBanners();
   const activeBannerIndex = useHomeUiStore((state) => state.activeBannerIndex);

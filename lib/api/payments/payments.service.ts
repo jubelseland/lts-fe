@@ -1,4 +1,5 @@
 import { fetchApi } from "@/lib/api/core/api";
+import { guardedFetch } from "@/lib/subscription/guard";
 import { tokenStore } from "@/lib/auth/token";
 import { usePwaUserStore } from "@/store/pwa-user-store";
 import {
@@ -226,7 +227,7 @@ export const paymentsService = {
 
     const receipt = downloadUrl?.trim() ? null : await paymentsService.getReceipt(usableId);
     const resolvedId = receipt?.bill?.id?.trim() || usableId;
-    const response = await fetch(`/api/pwa-receipt/${encodeURIComponent(resolvedId)}`, {
+    const response = await guardedFetch(`/api/pwa-receipt/${encodeURIComponent(resolvedId)}`, {
       method: "GET",
       cache: "no-store",
       headers: authHeaders("application/pdf,application/octet-stream"),

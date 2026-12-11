@@ -1,8 +1,9 @@
 "use client";
 
-import { Award, Calendar } from "lucide-react";
+import { Award, Calendar, Lock } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/store/i18n-store";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 import { useCountUp } from "../_utils/use-count-up";
 import styles from "./dashboard-summary.module.css";
 
@@ -39,6 +40,10 @@ export function DashboardSummary({
 }: DashboardSummaryProps) {
   const pathname = usePathname();
   const { t } = useTranslation();
+  const { subscription, has, canOpen } = useSubscription();
+  const showAttendance = canOpen("/siswa/absensi");
+  const attendanceLocked = Boolean(subscription?.locked) && has("training");
+  const showPayments = canOpen("/siswa/pembayaran");
   const parsedAttendance = Number.parseFloat(attendancePercentage);
   const hasAttendanceValue = Number.isFinite(parsedAttendance);
   const attendanceProgress = hasAttendanceValue
@@ -57,13 +62,32 @@ export function DashboardSummary({
     : attendancePercentage;
   const paymentLabel = hasPaymentValue ? formatCurrency(animatedPayment) : "—";
 
+  const columns = Number(showAttendance || attendanceLocked) + Number(showPayments);
+  if (columns === 0) return null;
+
   return (
     <section
       className="relative z-20 -mt-10 mb-5 px-5"
       aria-label="Ringkasan siswa"
     >
       <div className="w-full rounded-[20px] border border-slate-100 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
-        <div className="grid grid-cols-2 divide-x divide-slate-100">
+        <div
+          className={`grid divide-x divide-slate-100 ${columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
+        >
+          {attendanceLocked && (
+          <div className="min-w-0 pr-3">
+            <span className="block truncate text-[11px] font-medium leading-tight text-slate-400">
+              {t("dash_attendance")}
+            </span>
+            <span className="mt-1.5 flex items-center gap-2 text-slate-300">
+              <Lock className="size-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <span className="text-xl font-bold leading-none">{t("sub_locked_badge")}</span>
+            </span>
+            <span className="mt-3 block h-1.5 rounded-full bg-slate-100" />
+          </div>
+          )}
+
+          {showAttendance && (
           <button
             type="button"
             onClick={onOpenAttendance}
@@ -104,7 +128,9 @@ export function DashboardSummary({
               </span>
             </span>
           </button>
+          )}
 
+          {showPayments && (
           <button
             type="button"
             onClick={onOpenPayments}
@@ -143,6 +169,7 @@ export function DashboardSummary({
               </span>
             </span>
           </button>
+          )}
         </div>
       </div>
     </section>

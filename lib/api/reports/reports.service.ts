@@ -1,4 +1,5 @@
 import { fetchApi } from "@/lib/api/core/api";
+import { guardedFetch } from "@/lib/subscription/guard";
 import { getApiBaseUrl } from "@/lib/auth/config";
 import { tokenStore } from "@/lib/auth/token";
 import { usePwaUserStore } from "@/store/pwa-user-store";
@@ -107,7 +108,7 @@ export const reportsService = {
     originalName?: string | null,
   ): Promise<StudentReportDownload> => {
     const token = tokenStore.get();
-    const response = await fetch(
+    const response = await guardedFetch(
       `${getApiBaseUrl()}/api/v1/pwa/student/reports/${encodeURIComponent(reportId)}/download`,
       {
         method: "GET",

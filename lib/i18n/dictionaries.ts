@@ -1,5 +1,6 @@
 import { commonDict } from "./dictionaries/common";
 import { authDict } from "./dictionaries/auth";
+import { subscriptionDict } from "./dictionaries/subscription";
 
 import { dashboardDict } from "./dictionaries/student/dashboard";
 import { profileDict } from "./dictionaries/student/profile";
@@ -28,6 +29,7 @@ export const dictionaries = {
   id: {
     ...commonDict.id,
     ...authDict.id,
+    ...subscriptionDict.id,
     
     ...dashboardDict.id,
     ...profileDict.id,
@@ -55,6 +57,7 @@ export const dictionaries = {
   en: {
     ...commonDict.en,
     ...authDict.en,
+    ...subscriptionDict.en,
     
     ...dashboardDict.en,
     ...profileDict.en,

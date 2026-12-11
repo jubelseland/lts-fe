@@ -11,9 +11,21 @@ interface DashboardHeaderProps {
   userName: string;
   avatarSrc: string;
   onOpenPremium?: () => void;
-  onOpenSsbProfile: () => void;
+  /** Kosong berarti profil akademi tidak bisa dibuka. */
+  onOpenSsbProfile?: () => void;
   onOpenProfile: () => void;
   children: ReactNode;
+}
+
+/** Nama dan logo akademi untuk header, dengan cadangan merek Liga Top Skor. */
+export function ssbBranding(profile: { name?: string | null; image?: string | null } | null | undefined) {
+  const name = profile?.name?.trim() || "";
+  const image = profile?.image || "";
+  return {
+    ssbName: !name || name.toLowerCase().includes("binna") ? "Liga Top Skor" : name,
+    ssbImage:
+      !image || image.toLowerCase().includes("binna") ? "/images/logo-lts-emblem.png" : image,
+  };
 }
 
 export function DashboardHeader({
@@ -44,6 +56,7 @@ export function DashboardHeader({
         <button
           type="button"
           onClick={onOpenSsbProfile}
+          disabled={!onOpenSsbProfile}
           className="flex min-w-0 cursor-pointer touch-manipulation items-center space-x-2 border-0 bg-transparent p-0 text-left sm:space-x-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B3990]"
           aria-label={`Buka profil ${ssbName}`}
         >

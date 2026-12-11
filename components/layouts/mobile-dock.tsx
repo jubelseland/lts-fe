@@ -7,6 +7,7 @@ import { getDockTabs, isDockTabActive, shouldShowMobileDock } from "@/lib/nav/ro
 import { ScanFace } from "lucide-react";
 import { useNotificationUnreadCount } from "@/lib/api/notifications/use-notifications";
 import { useTranslation } from "@/store/i18n-store";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 import styles from "./mobile-dock.module.css";
 
 function DockNotchPlate() {
@@ -29,7 +30,8 @@ export function MobileDock() {
   const pathname = usePathname();
   const user = usePwaUserStore((state) => state.user);
   const role = user?.role ?? "student";
-  const tabs = getDockTabs(role);
+  const { canOpen } = useSubscription();
+  const tabs = getDockTabs(role).filter((tab) => canOpen(tab.path));
   const { t } = useTranslation();
   const { data: unreadCount = 0 } = useNotificationUnreadCount();
 
@@ -45,7 +47,9 @@ export function MobileDock() {
     user?.active_actor === "coach" ||
     user?.active_actor === "employee";
 
-  const hasCenterAction = role === "student" || isStaffOrCoachRole;
+  const centerPath = role === "student" ? "/siswa/scan-qr" : "/pelatih/absen-masuk";
+  const hasCenterAction =
+    (role === "student" || isStaffOrCoachRole) && canOpen(centerPath);
   const leftTabs = hasCenterAction ? tabs.slice(0, 2) : tabs;
   const rightTabs = hasCenterAction ? tabs.slice(2) : [];
 
@@ -104,9 +108,7 @@ export function MobileDock() {
           <button
             type="button"
             className={styles.fab}
-            onClick={() =>
-              router.push(role === "student" ? "/siswa/scan-qr" : "/pelatih/absen-masuk")
-            }
+            onClick={() => router.push(centerPath)}
             aria-label={
               role === "student"
                 ? t("student_attendance_scan_title")

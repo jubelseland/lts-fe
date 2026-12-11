@@ -41,6 +41,7 @@ import { DocumentsCard } from "./_components/documents-card";
 import { GuardianCard } from "./_components/guardian-card";
 import { PersonalDataCard } from "./_components/personal-data-card";
 import { StatsCard } from "./_components/stats-card";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 import {
   filterDocumentTypesByRegion,
   inferDocumentRegionFromNationality,
@@ -59,6 +60,7 @@ export default function StudentAccountPage() {
   const { t, lang } = useTranslation();
   const { goBack } = useSectionBack();
   const logout = useLogout();
+  const { subscription } = useSubscription();
   const storedUser = usePwaUserStore((state) => state.user);
   const { data: me } = useMe();
   const user = me ?? storedUser;
@@ -434,15 +436,17 @@ export default function StudentAccountPage() {
               <StatsCard account={account} />
               <PersonalDataCard account={account} onEdit={() => setIsEditBiodataOpen(true)} />
               <ContactCard account={account} />
-              <DocumentsCard
-                documentTypes={visibleDocumentTypes}
-                isLoading={documentTypesQuery.isPending || studentDocumentsQuery.isPending}
-                error={documentTypesError}
-                region={resolvedDocumentRegion}
-                onAdd={handleOpenDocumentUpload}
-                onViewDocument={handleViewDocument}
-                onRetry={handleRetryDocumentTypes}
-              />
+              {!subscription?.locked && (
+                <DocumentsCard
+                  documentTypes={visibleDocumentTypes}
+                  isLoading={documentTypesQuery.isPending || studentDocumentsQuery.isPending}
+                  error={documentTypesError}
+                  region={resolvedDocumentRegion}
+                  onAdd={handleOpenDocumentUpload}
+                  onViewDocument={handleViewDocument}
+                  onRetry={handleRetryDocumentTypes}
+                />
+              )}
             </div>
 
             <div

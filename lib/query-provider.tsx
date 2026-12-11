@@ -37,6 +37,9 @@ export const QueryProvider = ({ children }: { children: React.ReactNode }) => {
           queries: {
             staleTime: 60 * 1000, // 1 minute
             refetchOnWindowFocus: false,
+            // 403 (peran atau langganan) tidak akan berubah dengan mencoba lagi.
+            retry: (failures, error) =>
+              (error as { status?: number }).status !== 403 && failures < 3,
           },
         },
       })

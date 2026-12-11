@@ -28,6 +28,7 @@ import {
   checkItemCheckedOut,
 } from "@/lib/api/coach/coach-checkin.utils";
 import { AbsenHeader } from "./_components/absen-header";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 import { AbsenActionCard } from "./_components/absen-action-card";
 import { AbsenCalendarSummary } from "./_components/absen-calendar-summary";
 import { AbsenSummaryCard } from "./_components/absen-summary-card";
@@ -144,6 +145,7 @@ export function extractAttendanceDate(att: any, sessionsList?: any[]): string | 
 
 function CoachAttendanceDashboardContent() {
   const router = useRouter();
+  const { canOpen } = useSubscription();
   const { goBack } = useSectionBack();
   const searchParams = useSearchParams();
 
@@ -795,7 +797,11 @@ function CoachAttendanceDashboardContent() {
       {/* 1. HEADER BANNER */}
       <AbsenHeader
         onBack={goBack}
-        onOpenHistory={() => router.push("/pelatih/absen-masuk/riwayat")}
+        onOpenHistory={
+          canOpen("/pelatih/absen-masuk/riwayat")
+            ? () => router.push("/pelatih/absen-masuk/riwayat")
+            : undefined
+        }
         isEmployee={isEmployee}
         formattedTime={formattedTime}
         formattedDate={formattedDate}

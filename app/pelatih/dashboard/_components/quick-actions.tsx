@@ -2,6 +2,7 @@
 
 import { AlertTriangle, BookOpen, ClipboardCheck, FileText } from "lucide-react";
 import { useTranslation } from "@/store/i18n-store";
+import { useSubscription } from "@/lib/subscription/use-subscription";
 
 type QuickActionsProps = {
   pendingLeavesCount?: number;
@@ -21,14 +22,17 @@ export function QuickActions({
   onOpenInjuries,
 }: QuickActionsProps) {
   const { t } = useTranslation();
+  const { canOpen } = useSubscription();
   const actions = [
     {
+      path: "/pelatih/absensi",
       label: t("coach_dash_attendance"),
       icon: ClipboardCheck,
       className: "bg-brand-50 text-brand-600 group-hover:bg-brand-100",
       onClick: onOpenAttendance,
     },
     {
+      path: "/pelatih/izin",
       label: t("coach_dash_permit"),
       icon: FileText,
       className: "bg-brandred-50 text-brandred-600 group-hover:bg-brandred-100",
@@ -36,19 +40,23 @@ export function QuickActions({
       badge: pendingLeavesCount,
     },
     {
+      path: "/pelatih/materi",
       label: t("coach_dash_material"),
       icon: BookOpen,
       className: "bg-brand-50 text-brand-600 group-hover:bg-brand-100",
       onClick: onOpenMaterials,
     },
     {
+      path: "/pelatih/cidera",
       label: t("coach_dash_injury"),
       icon: AlertTriangle,
       className: "bg-rose-50 text-rose-500 group-hover:bg-rose-100",
       onClick: onOpenInjuries,
       badge: pendingInjuriesCount,
     },
-  ];
+  ].filter((action) => canOpen(action.path));
+
+  if (actions.length === 0) return null;
 
   return (
     <section className="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100">
