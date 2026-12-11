@@ -1,0 +1,105 @@
+name: Deploy Liga Topskor PWA Staging
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: liga-topskor-pwa-staging
+  cancel-in-progress: false
+
+jobs:
+  verify-secrets:
+    name: Verify repository secrets
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+      VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+    steps:
+      - name: Check GitHub repository secrets
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          missing=0
+          for key in VPS_HOST VPS_PORT VPS_USER VPS_SSH_PRIVATE_KEY VPS_SSH_KNOWN_HOSTS; do
+            if [[ -z "${!key:-}" ]]; then
+              echo "::error title=Missing GitHub repository secret::$key is empty or unavailable. Check Settings > Secrets and variables > Actions > Repository secrets."
+              missing=1
+            fi
+          done
+          if (( missing != 0 )); then
+            exit 1
+          fi
+          if [[ ! "$VPS_PORT" =~ ^[0-9]{1,5}$ ]] || (( 10#$VPS_PORT < 1 || 10#$VPS_PORT > 65535 )); then
+            echo "::error title=Invalid SSH port::VPS_PORT must be a valid port number."
+            exit 1
+          fi
+          echo "REPOSITORY_SECRETS_READY"
+
+  build:
+    name: Build & publish immutable image
+    needs: verify-secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/jubelseland/liga-topskor-pwa:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=https://dev-liga-topskor.jubelse.com
+            NEXT_PUBLIC_API_STAGING_URL=https://dev-liga-topskor.jubelse.com
+            NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL=https://pub-d8ff5d84e47e43f3b6e2f21d4a6ea747.r2.dev
+            NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyBd4xOzqqY9-kmBd2v7lnSM2bb0ZY3KVSU
+            NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=ssb-binna-banua-staging.firebaseapp.com
+            NEXT_PUBLIC_FIREBASE_PROJECT_ID=ssb-binna-banua-staging
+            NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=ssb-binna-banua-staging.firebasestorage.app
+            NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=98651586635
+            NEXT_PUBLIC_FIREBASE_APP_ID=1:98651586635:web:b027178c03a69284898dce
+            NEXT_PUBLIC_FIREBASE_VAPID_KEY=BLAjH91xjxXd-FQ7aAySUflNTQhpe_NRNBopjENm1p_afmbUN0Kq-jrN0o2K-JncOBJnQO92NU2ZCcKWHCeYtTM
+
+  deploy:
+    name: Deploy to VPS staging
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+      VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+      RELEASE_SHA: ${{ github.sha }}
+    steps:
+      - name: Deploy immutable image over SSH
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > ~/.ssh/lts_deploy_key
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/lts_deploy_key ~/.ssh/known_hosts
+          ssh -i ~/.ssh/lts_deploy_key \
+            -p "$VPS_PORT" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "bash /srv/platform/scripts/deploy/liga-topskor-pwa-staging.sh $RELEASE_SHA"

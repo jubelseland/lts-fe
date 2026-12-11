@@ -13,27 +13,27 @@
   --vv-offset-top: 0px;
   --browser-chrome: 0px;
   --app-height: 100svh;
-  --app-header: #C91D2E;
+  --app-header: #C8102E;
   --app-surface: #ffffff;
   --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #27272A;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #27272A;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #C91D2E;
+  --popover-foreground: #27272A;
+  --primary: #C8102E;
   --primary-foreground: #ffffff;
-  --secondary: #fff1f2;
-  --secondary-foreground: #9f1239;
-  --muted: #f8fafc;
-  --muted-foreground: #64748b;
-  --accent: #fff1f2;
-  --accent-foreground: #C91D2E;
-  --destructive: #e11d48;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #C91D2E;
+  --secondary: #FDECEF;
+  --secondary-foreground: #A30D26;
+  --muted: #F7F7F8;
+  --muted-foreground: #71717A;
+  --accent: #FDECEF;
+  --accent-foreground: #C8102E;
+  --destructive: #DC2626;
+  --border: #E4E4E7;
+  --input: #E4E4E7;
+  --ring: #C8102E;
 }
 
 /* Safari/Chrome URL bar overlays the page on mobile — lift bottom CTAs above it.

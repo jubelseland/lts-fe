@@ -5,7 +5,7 @@
 
 Portal PWA Sekolah Sepak Bola Binna Banua. Mobile-first, multi-tenant via slug `[domain]`. Auth JWT siap diganti ke API Laravel tanpa NextAuth/Clerk.
 
----
+------==
 
 ## Tiket FE (5 item) — selesai 19 Agustus 2026
 
