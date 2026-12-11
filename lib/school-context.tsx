@@ -10,11 +10,11 @@ interface SchoolContextType {
 
 const defaultSchool: SchoolConfig = {
   id: "lts-001",
-  name: "Liga TopSkor",
+  name: "Liga Top Skor",
   subdomain: "ligatopskor",
-  logo: "/images/logo-lts.png",
-  primaryColor: "#C91D2E",
-  accentColor: "#9B1422",
+  logo: "/images/logo-lts-emblem.png",
+  primaryColor: "#2B3990", // navy perisai logo
+  accentColor: "#BE1E2D",  // merah tulisan logo
   tagline: "Ekosistem Digital Sepak Bola Terlengkap",
 };
 

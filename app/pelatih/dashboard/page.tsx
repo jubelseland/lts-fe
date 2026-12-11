@@ -62,11 +62,11 @@ export default function TeacherDashboardPage() {
   const rawSsbName = ssbProfile?.name?.trim() || "";
   const ssbName =
     !rawSsbName || rawSsbName.toLowerCase().includes("binna")
-      ? "Liga TopSkor"
+      ? "Liga Top Skor"
       : rawSsbName.replace(/\bSSB\b/g, "Akademi");
   const ssbImage =
     !ssbProfile?.image || ssbProfile.image.toLowerCase().includes("binna")
-      ? "/images/logo-lts.png"
+      ? "/images/logo-lts-emblem.png"
       : ssbProfile.image;
 
   if (selectedMaterialSession) {
@@ -81,7 +81,7 @@ export default function TeacherDashboardPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-dvh bg-[#F4F4F5] text-[#27272A] pb-28 select-none font-sans">
+    <div className="flex flex-col min-h-dvh bg-white text-slate-800 pb-28 select-none font-sans">
       <DashboardHeader
         isStaff={isStaff}
         ssbName={ssbName}

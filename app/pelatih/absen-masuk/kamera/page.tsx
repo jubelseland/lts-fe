@@ -165,7 +165,7 @@ function CameraScannerContent() {
         },
         (_error) => {
           if (!isMounted) return;
-          // Gunakan fallback koordinat Liga TopSkor
+          // Gunakan fallback koordinat Liga Top Skor (Banjarmasin)
           setCoordinates({
             latitude: -3.31669,
             longitude: 114.59011,
@@ -344,12 +344,12 @@ function CameraScannerContent() {
         canvas.height = 480;
         const ctx = canvas.getContext("2d");
         if (ctx) {
-          ctx.fillStyle = "#C91D2E";
+          ctx.fillStyle = "#0D47A1";
           ctx.fillRect(0, 0, 640, 480);
           ctx.fillStyle = "#FFFFFF";
           ctx.font = "bold 22px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("Selfie Presensi Liga TopSkor", 320, 230);
+          ctx.fillText("Selfie Presensi Liga Top Skor", 320, 230);
           ctx.font = "14px sans-serif";
           ctx.fillText(new Date().toLocaleString("id-ID"), 320, 270);
 
@@ -745,9 +745,9 @@ function CameraScannerContent() {
             : "opacity-100 scale-100"
         }`}
       >
-        <div className="w-56 h-72 sm:w-64 sm:h-80 border-2 border-dashed border-[#C91D2E]/80 rounded-[48px] flex flex-col items-center justify-center relative animate-pulse shadow-[0_0_40px_rgba(201,29,46,0.25)]">
-          <ScanFace className="w-16 h-16 text-[#C91D2E]/80" />
-          <span className="text-[10px] font-bold text-red-100 mt-2.5 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-[#C91D2E]/40 shadow-sm">
+        <div className="w-56 h-72 sm:w-64 sm:h-80 border-2 border-dashed border-sky-400/80 rounded-[48px] flex flex-col items-center justify-center relative animate-pulse shadow-[0_0_40px_rgba(56,189,248,0.2)]">
+          <ScanFace className="w-16 h-16 text-sky-400/70" />
+          <span className="text-[10px] font-bold text-sky-200 mt-2.5 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-sky-500/30 shadow-sm">
             Posisikan Wajah Anda
           </span>
         </div>
@@ -819,7 +819,7 @@ function CameraScannerContent() {
               ? "bg-slate-800/90 text-slate-500 cursor-not-allowed border border-slate-700/50"
               : isCheckOut
                 ? "bg-rose-600 hover:bg-rose-500 text-white shadow-rose-900/40"
-                : "bg-[#C91D2E] hover:bg-[#b01826] text-white shadow-[0_8px_24px_rgba(201,29,46,0.35)]"
+                : "bg-sky-500 hover:bg-sky-400 text-white shadow-sky-900/40"
           }`}
         >
           {isCapturing ? (
@@ -848,7 +848,7 @@ export default function CameraScannerPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-screen bg-slate-900 text-white">
-          <Loader2 className="w-8 h-8 animate-spin text-[#C91D2E]" />
+          <Loader2 className="w-8 h-8 animate-spin text-sky-400" />
         </div>
       }
     >

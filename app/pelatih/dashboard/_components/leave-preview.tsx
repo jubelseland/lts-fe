@@ -44,14 +44,14 @@ export function LeavePreview({ leaves, isLoading, onOpenLeaves }: LeavePreviewPr
     <section>
       <div className="flex items-center justify-between px-1 mb-3">
         <h2 className="text-sm font-bold text-slate-800">{t("coach_dash_leave_history")}</h2>
-        <button type="button" className="text-[11px] font-bold text-blue-600 hover:text-blue-800" onClick={onOpenLeaves}>
+        <button type="button" className="text-[11px] font-bold text-brand-600 hover:text-brand-800" onClick={onOpenLeaves}>
           {t("dash_see_all")}
         </button>
       </div>
       <div className="space-y-3">
         {isLoading ? (
           <div className="bg-white rounded-[24px] p-5 border border-slate-100 flex items-center justify-center space-x-2 text-slate-400">
-            <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+            <Loader2 className="w-4 h-4 animate-spin text-brand-500" />
             <span className="text-xs font-medium">Memuat pengajuan izin siswa...</span>
           </div>
         ) : leaves.length > 0 ? (
@@ -59,7 +59,7 @@ export function LeavePreview({ leaves, isLoading, onOpenLeaves }: LeavePreviewPr
         ) : (
           <button
             type="button"
-            className="w-full bg-white rounded-[24px] p-5 border border-dashed border-slate-200 text-center cursor-pointer hover:border-blue-200 transition-all"
+            className="w-full bg-white rounded-[24px] p-5 border border-dashed border-slate-200 text-center cursor-pointer hover:border-brand-200 transition-all"
             onClick={onOpenLeaves}
           >
             <FileText className="w-6 h-6 text-slate-300 mx-auto mb-1.5" />

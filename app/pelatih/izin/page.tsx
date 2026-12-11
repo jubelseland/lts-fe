@@ -442,7 +442,7 @@ export default function CoachIzinPage() {
                 <button
                   type="button"
                   onClick={() => setIsCreateLeaveOpen(true)}
-                  className="mt-4 px-4 py-2 bg-[#C91D2E] hover:bg-[#b01826] text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5 cursor-pointer"
+                  className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Ajukan Cuti Sekarang</span>

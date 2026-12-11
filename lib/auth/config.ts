@@ -9,18 +9,17 @@ export function isLiveApi(): boolean {
 
 export function getApiBaseUrl(): string {
   return (
-    process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev.binnabanuafc.com"
+    process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-liga-topskor.jubelse.com"
   ).replace(/\/+$/, "");
 }
 
 /** Same-origin on localhost so browser skips CORS (Next rewrites /api/v1 → staging). */
-
-/** Browser requests use the Next.js same-origin API proxy. */
 export function getBrowserApiOrigin(): string {
   if (typeof window === "undefined") return getApiBaseUrl();
-  return "";
+  const host = window.location.hostname;
+  if (host === "localhost" || host === "127.0.0.1") return "";
+  return getApiBaseUrl();
 }
-
 
 export function resolveAvatarUrl(rawUrl?: string | null): string {
   if (!rawUrl || typeof rawUrl !== "string" || !rawUrl.trim()) {
@@ -53,8 +52,7 @@ export function resolveAvatarUrl(rawUrl?: string | null): string {
     trimmed.startsWith("/img/") ||
     trimmed.startsWith("/icon") ||
     trimmed.startsWith("/favicon") ||
-    trimmed.startsWith("/apple") ||
-    trimmed === "/bb.png"
+    trimmed.startsWith("/apple")
   ) {
     return trimmed;
   }

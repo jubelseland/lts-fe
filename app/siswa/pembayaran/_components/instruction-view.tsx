@@ -1,22 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Loader2, QrCode, ShieldCheck } from "lucide-react";
+import { Check, Clock3, Copy, Loader2, ShieldCheck } from "lucide-react";
 import { Great_Vibes } from "next/font/google";
 import { toast } from "sonner";
 import { useSsbProfile } from "@/lib/api/home/use-home";
-import { STATIC_QRIS_SRC } from "@/lib/api/marketplace/marketplace.catalog";
 import {
   formatIdr,
   formatPaymentCode,
-  getAttemptMethodCode,
+  formatPaymentDateTime,
   getAttemptPaymentCode,
-  getAttemptQrisSrc,
   getBillPayAmount,
   getBillTitle,
   getPaymentChannelLabel,
 } from "@/lib/api/payments/payments.catalog";
-import type { StudentBill, StudentPaymentAttempt } from "@/lib/api/payments/payments.schemas";
+import type { StudentBill, StudentPaymentProof } from "@/lib/api/payments/payments.schemas";
 import { useTranslation } from "@/store/i18n-store";
 import { useCountUp } from "../_utils/use-count-up";
 import styles from "./instruction-panel.module.css";
@@ -27,83 +25,34 @@ const signature = Great_Vibes({
   display: "swap",
 });
 
+const QRIS_LOGO_SRC = "https://upload.wikimedia.org/wikipedia/commons/e/e1/QRIS_logo.svg";
+
 interface InstructionViewProps {
   bill: StudentBill;
-  attempt: StudentPaymentAttempt | null;
-  selectedChannel?: string;
+  /** Bukti QRIS yang menunggu verifikasi. Tanpa ini, yang menunggu adalah BTN VA. */
+  proof: StudentPaymentProof | null;
   isCheckingStatus: boolean;
   onCheckStatus: () => void;
 }
 
-function resolveUiMethod(selectedChannel?: string, attemptChannel?: string | null, hasQris?: boolean) {
-  const selected = String(selectedChannel || "").trim().toLowerCase();
-  if (
-    selected === "qris" ||
-    selected === "va" ||
-    selected === "cash" ||
-    selected === "transfer" ||
-    selected === "credit_card" ||
-    selected === "cc" ||
-    selected === "card"
-  ) {
-    if (selected === "cc" || selected === "card") return "credit_card";
-    return selected;
-  }
-  const channel = String(attemptChannel || "").trim().toLowerCase();
-  if (channel === "cash") return "cash";
-  if (channel === "qris") return "qris";
-  if (hasQris) return "qris";
-  if (channel === "credit_card" || channel === "cc" || /credit|kredit/.test(channel)) return "credit_card";
-  if (channel === "transfer") return "transfer";
-  return "va";
-}
-
 export function InstructionView({
   bill,
-  attempt,
-  selectedChannel,
+  proof,
   isCheckingStatus,
   onCheckStatus,
 }: InstructionViewProps) {
   const { t, lang } = useTranslation();
   const { data: ssbProfile } = useSsbProfile();
-  const rawTenantName = ssbProfile?.name?.trim() || "";
-  const tenantName =
-    !rawTenantName || rawTenantName.toLowerCase().includes("binna")
-      ? "Liga TopSkor"
-      : rawTenantName.replace(/\bSSB\b/g, "Akademi");
+  const tenantName = (ssbProfile?.name?.trim() || "Liga Top Skor").replace(/\bSSB\b/g, "Akademi");
   const [copied, setCopied] = useState(false);
-  const title = getBillTitle(bill, lang);
-  const billName = bill.bill_type?.name?.trim() || title;
-  const amount = getBillPayAmount(bill);
+  const billName = bill.bill_type?.name?.trim() || getBillTitle(bill, lang);
+  const amount = proof ? proof.total_amount : getBillPayAmount(bill);
   const animatedAmount = useCountUp(amount, undefined, bill.id);
-  const qrisSrc = getAttemptQrisSrc(attempt);
-  const uiMethod = resolveUiMethod(
-    selectedChannel || getAttemptMethodCode(attempt),
-    getAttemptMethodCode(attempt) || attempt?.channel,
-    Boolean(qrisSrc),
-  );
-  const channelLabel = getPaymentChannelLabel(uiMethod, lang);
-  const isQris = uiMethod === "qris";
-  const isCash = uiMethod === "cash";
-  const isCreditCard = uiMethod === "credit_card";
-  const qrImage = qrisSrc || (isQris ? STATIC_QRIS_SRC : "");
-  const paymentCode = getAttemptPaymentCode(attempt, bill);
-  const displayCode = formatPaymentCode(paymentCode);
 
-  const kicker = isCash
-    ? t("student_spp_pending_cash")
-    : isQris
-      ? t("student_spp_pending_qris")
-      : isCreditCard
-        ? t("student_spp_pending_card")
-        : t("student_spp_pending_transfer");
-
-  const hint = isCash
-    ? t("student_spp_cash_instruction")
-    : isCreditCard
-      ? t("student_spp_card_instruction")
-      : t("student_spp_validation_notice");
+  const paymentCode = proof ? "" : getAttemptPaymentCode(null, bill, "va");
+  const displayCode = paymentCode
+    ? formatPaymentCode(paymentCode)
+    : t("student_spp_btn_va_pending_code");
 
   const handleCopy = () => {
     if (!paymentCode) return;
@@ -113,11 +62,23 @@ export function InstructionView({
     setTimeout(() => setCopied(false), 3000);
   };
 
+  const proofRows: Array<[string, string]> = proof
+    ? [
+        [t("student_spp_qris_principal"), formatIdr(proof.principal_amount)],
+        [t("student_spp_qris_fee"), formatIdr(proof.payer_fee_amount)],
+        [t("student_spp_qris_submitted_at"), formatPaymentDateTime(proof.submitted_at, lang) || "-"],
+      ]
+    : [];
+
   return (
     <div className={`animate-in fade-in slide-in-from-bottom-3 ${styles.shell}`}>
       <section className={styles.panel} aria-label={t("student_spp_waiting_payment")}>
-        <span className={styles.kicker}>{kicker}</span>
-        <h2 className={styles.title}>{channelLabel}</h2>
+        <span className={styles.kicker}>
+          {proof ? t("student_spp_pending_qris") : t("student_spp_pending_transfer")}
+        </span>
+        <h2 className={styles.title}>
+          {proof ? t("student_spp_qris_waiting_title") : getPaymentChannelLabel("va", lang)}
+        </h2>
         <div className={styles.meta}>
           <p className={styles.billName}>{billName}</p>
           {bill.invoice_number ? (
@@ -128,55 +89,69 @@ export function InstructionView({
           ) : null}
         </div>
 
-        <span className={styles.label}>{t("student_spp_total_to_pay")}</span>
+        <span className={styles.label}>
+          {proof ? t("student_spp_qris_total_transferred") : t("student_spp_total_to_pay")}
+        </span>
         <p className={styles.amount}>{formatIdr(animatedAmount)}</p>
 
-        <div className={styles.glass}>
-          <div className={styles.glassTop}>
-            <span className={styles.marks} aria-hidden>
-              <span className={styles.chip} />
-              <svg className={styles.nfc} viewBox="0 0 24 24" fill="none">
-                <path d="M7 8.2c2.2 1.9 2.2 5.7 0 7.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                <path d="M10.4 5.6c3.4 3 3.4 9.8 0 12.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                <path d="M13.8 3.2c4.6 4 4.6 13.6 0 17.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </span>
-            <button
-              type="button"
-              className={styles.copy}
-              onClick={handleCopy}
-              aria-label={t("student_spp_copy")}
-            >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            </button>
-          </div>
+        {!proof ? (
+          <>
+            <div className={styles.glass}>
+              <div className={styles.glassTop}>
+                <span className={styles.marks} aria-hidden>
+                  <span className={styles.chip} />
+                  <svg className={styles.nfc} viewBox="0 0 24 24" fill="none">
+                    <path d="M7 8.2c2.2 1.9 2.2 5.7 0 7.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    <path d="M10.4 5.6c3.4 3 3.4 9.8 0 12.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    <path d="M13.8 3.2c4.6 4 4.6 13.6 0 17.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <button
+                  type="button"
+                  className={styles.copy}
+                  onClick={handleCopy}
+                  disabled={!paymentCode}
+                  aria-label={t("student_spp_copy")}
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                </button>
+              </div>
 
-          <div className={styles.glassBody}>
-            <span className={styles.codeLabel}>{t("student_spp_payment_code")}</span>
-            <span className={styles.code}>{displayCode}</span>
-          </div>
+              <div className={styles.glassBody}>
+                <span className={styles.codeLabel}>{t("student_spp_payment_code")}</span>
+                <span className={styles.code}>{displayCode}</span>
+              </div>
 
-          <div className={styles.signBand}>
-            <span className={`${styles.sign} ${signature.className}`}>{tenantName}</span>
-          </div>
-        </div>
+              <div className={styles.signBand}>
+                <span className={`${styles.sign} ${signature.className}`}>{tenantName}</span>
+              </div>
+            </div>
 
-        {!isQris ? <p className={styles.hint}>{hint}</p> : null}
+            <p className={styles.hint}>{t("student_spp_validation_notice")}</p>
+          </>
+        ) : null}
       </section>
 
-      {isQris ? (
+      {proof ? (
         <div className={styles.sheet}>
-          <div className={styles.qr}>
-            <div className={styles.qrFrame}>
-              {qrImage.startsWith("http") || qrImage.startsWith("data:") || qrImage.startsWith("/") ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={qrImage} alt="QRIS" />
-              ) : (
-                <QrCode className="text-slate-900" />
-              )}
-            </div>
-            <p className={styles.qrHint}>{t("student_spp_qris_instruction")}</p>
+          <div className={styles.proofHead}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.qrisLogo} src={QRIS_LOGO_SRC} alt="QRIS, QR Code Standar Pembayaran Nasional" />
           </div>
+          <div className={styles.qrisPending} role="status">
+            <span className={styles.qrisPendingIcon} aria-hidden="true">
+              <Clock3 />
+            </span>
+            <p>{t("student_spp_qris_waiting_verification")}</p>
+          </div>
+          <dl className={styles.proofRows}>
+            {proofRows.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       ) : null}
 
@@ -185,6 +160,7 @@ export function InstructionView({
         className={styles.cta}
         onClick={onCheckStatus}
         disabled={isCheckingStatus}
+        aria-busy={isCheckingStatus}
       >
         {isCheckingStatus ? (
           <Loader2 className="h-5 w-5 animate-spin" />

@@ -59,7 +59,7 @@ export function AttendanceStudentList({
           <button
             type="button"
             onClick={onOpenClassModal}
-            className="mt-4 px-4 py-2.5 bg-[#C91D2E] hover:bg-[#b01826] active:bg-[#9B1422] text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer inline-flex items-center space-x-1.5"
+            className="mt-4 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer inline-flex items-center space-x-1.5"
           >
             <Users className="w-4 h-4" />
             <span>Pilih Kelas / Tim</span>
@@ -67,7 +67,7 @@ export function AttendanceStudentList({
         </div>
       ) : !sessionId ? (
         <div className="py-12 text-center bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 text-[#C91D2E] flex items-center justify-center mx-auto mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
             <CalendarDays className="w-7 h-7" />
           </div>
           <h3 className="text-sm font-bold text-slate-800">Tidak Ada Sesi Latihan</h3>
@@ -114,12 +114,12 @@ export function AttendanceStudentList({
           )}
 
           {sessionId && !isSessionClosed && isCoachAttended && !isSessionOpened && (
-            <div className="bg-rose-50/95 border border-rose-200 text-rose-950 rounded-2xl p-3.5 mb-2 flex items-center justify-between gap-3 shadow-xs">
+            <div className="bg-sky-50/95 border border-sky-200 text-sky-950 rounded-2xl p-3.5 mb-2 flex items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center space-x-2.5 min-w-0">
-                <Clock className="w-5 h-5 text-[#C91D2E] shrink-0" />
+                <Clock className="w-5 h-5 text-sky-600 shrink-0" />
                 <div className="text-xs min-w-0">
-                  <p className="font-bold text-rose-950 truncate">Sesi Belum Dibuka</p>
-                  <p className="text-[11px] text-rose-800 leading-snug mt-0.5">
+                  <p className="font-bold text-sky-900 truncate">Sesi Belum Dibuka</p>
+                  <p className="text-[11px] text-sky-700 leading-snug mt-0.5">
                     Buka sesi latihan terlebih dahulu untuk mengisi presensi manual siswa.
                   </p>
                 </div>
@@ -129,7 +129,7 @@ export function AttendanceStudentList({
                   type="button"
                   disabled={isOpeningSession}
                   onClick={onOpenSession}
-                  className="px-3.5 py-1.5 bg-[#C91D2E] hover:bg-[#b01826] active:scale-95 text-white rounded-xl text-xs font-bold shrink-0 transition-all shadow-2xs cursor-pointer whitespace-nowrap flex items-center space-x-1.5 disabled:opacity-60"
+                  className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white rounded-xl text-xs font-bold shrink-0 transition-all shadow-2xs cursor-pointer whitespace-nowrap flex items-center space-x-1.5 disabled:opacity-60"
                 >
                   {isOpeningSession ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

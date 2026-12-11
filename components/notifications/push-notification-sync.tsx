@@ -11,6 +11,7 @@ import {
   showNotificationToast,
 } from "@/lib/push-notifications";
 import { notificationQueryKeys } from "@/lib/api/notifications/use-notifications";
+import { paymentQueryKeys } from "@/lib/api/payments/use-payments";
 import { pushTokenService } from "@/lib/api/push-token/push-token.service";
 
 export function PushNotificationSync() {
@@ -34,6 +35,10 @@ export function PushNotificationSync() {
       queryClient.invalidateQueries({
         queryKey: notificationQueryKeys.all,
       });
+      // Verifikasi bukti bayar hanya diberitahukan lewat notifikasi.
+      queryClient.invalidateQueries({
+        queryKey: paymentQueryKeys.all,
+      });
     };
 
     // 3. Listener pesan dari Service Worker (menjamin Toast & suara selalu aktif)
@@ -50,17 +55,20 @@ export function PushNotificationSync() {
           );
         }
         window.dispatchEvent(
-          new CustomEvent("bbfc-notification-received", {
+          new CustomEvent("lts-notification-received", {
             detail: payload,
           }),
         );
         queryClient.invalidateQueries({
           queryKey: notificationQueryKeys.all,
         });
+        queryClient.invalidateQueries({
+          queryKey: paymentQueryKeys.all,
+        });
       }
     };
 
-    window.addEventListener("bbfc-notification-received", handleNotificationEvent);
+    window.addEventListener("lts-notification-received", handleNotificationEvent);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("message", handleServiceWorkerMessage);
     }
@@ -86,7 +94,7 @@ export function PushNotificationSync() {
 
     return () => {
       if (unsubscribe) unsubscribe();
-      window.removeEventListener("bbfc-notification-received", handleNotificationEvent);
+      window.removeEventListener("lts-notification-received", handleNotificationEvent);
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.removeEventListener("message", handleServiceWorkerMessage);
       }

@@ -79,7 +79,7 @@ export function resolveSessionStatus(sch: any): "scheduled" | "opened" | "comple
 export function getTeamBadgeDetails(teamName: string) {
   return {
     icon: Users,
-    iconBg: "bg-[#C91D2E] text-white",
+    iconBg: "bg-[#0D47A1] text-white",
   };
 }
 

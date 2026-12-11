@@ -1,3 +1,4 @@
+import { containsHtml, htmlToText } from "@/lib/text/html-to-text";
 import type { MaterialSessionHint, TrainingMaterial } from "./materials.schemas";
 
 function isUuid(val?: string | null): boolean {
@@ -73,18 +74,11 @@ function cleanText(val: unknown): string | null {
 }
 
 function looksLikeHtml(value: string) {
-  return /<\/?[a-z][\s\S]*>/i.test(value);
+  return containsHtml(value);
 }
 
 function stripHtml(value: string) {
-  return value
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/\s+/g, " ")
-    .trim();
+  return htmlToText(value);
 }
 
 function cleanPlain(val: unknown): string | null {

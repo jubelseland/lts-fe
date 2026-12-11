@@ -671,6 +671,22 @@ function announcementHref(
   return announcementId ? `${prefix}/pengumuman/${announcementId}` : `${prefix}/dashboard`;
 }
 
+const BILL_PAYMENT_TYPES = ["finance_payment_settled", "finance_payment_rejected"];
+
+/** Notifikasi pembayaran tagihan membuka tagihan yang bersangkutan. */
+function billPaymentHref(notification: PwaNotification, prefix: RolePathPrefix) {
+  if (prefix === "/pelatih") return null;
+  const data = nestedData(notification);
+  const record = notification as Record<string, unknown>;
+  const isBillPayment = [notification.type, notification.notification_type, data?.type].some(
+    (type) => typeof type === "string" && BILL_PAYMENT_TYPES.includes(type),
+  );
+  if (!isBillPayment) return null;
+
+  const billId = pickId(data?.finance_bill_id, record.finance_bill_id);
+  return billId ? `${prefix}/pembayaran?bill=${billId}` : null;
+}
+
 export function getNotificationHref(
   notification: PwaNotification,
   prefix: RolePathPrefix = "/siswa",
@@ -679,6 +695,9 @@ export function getNotificationHref(
   if (getNotificationKind(notification) === "announcement") {
     return announcementHref(notification, prefix, options);
   }
+
+  const billHref = billPaymentHref(notification, prefix);
+  if (billHref) return billHref;
 
   const raw = normalizeNotificationHref(getRawNotificationLink(notification));
   if (raw) return remapRoleHref(raw, prefix);

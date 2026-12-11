@@ -23,7 +23,7 @@ export function AdminCreateSessionModal({
   const [startTime, setStartTime] = useState("15:30");
   const [endTime, setEndTime] = useState("17:30");
   const [ku, setKu] = useState("KU-15");
-  const [location, setLocation] = useState("Lapangan Utama Liga TopSkor");
+  const [location, setLocation] = useState("Lapangan Utama Liga Top Skor");
   const [topic, setTopic] = useState("");
   const [notes, setNotes] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -173,8 +173,8 @@ export function AdminCreateSessionModal({
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Lapangan Utama Liga TopSkor"
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#C91D2E]"
+                placeholder="e.g. Lapangan Utama Liga Top Skor"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500"
               />
             </div>
           </div>

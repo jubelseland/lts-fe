@@ -1,11 +1,11 @@
 import React from "react";
-import { ChevronDown, Calendar } from "lucide-react";
+import { ChevronDown, Calendar, Handshake, ShieldCheck, Users } from "lucide-react";
 import { useTranslation } from "@/store/i18n-store";
 
 export interface CoachStaff {
   role: string;
   name: string;
-  icon: string;
+  icon: "coach" | "official";
 }
 
 export interface ClassGroup {
@@ -43,8 +43,8 @@ export function KelasCard({ item, isOpen, onToggle, renderActions }: KelasCardPr
         }`}
       >
         <div className="flex items-center space-x-3.5 pr-2 min-w-0">
-          <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors bg-sky-50 text-sky-600 border border-sky-100 text-base font-bold">
-            👥
+          <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors bg-sky-50 text-sky-600 border border-sky-100 ">
+            <Users className="w-5 h-5" aria-hidden="true" />
           </div>
 
           <div className="flex flex-col min-w-0">
@@ -91,7 +91,13 @@ export function KelasCard({ item, isOpen, onToggle, renderActions }: KelasCardPr
                   key={idx}
                   className="bg-white border border-slate-100 p-3.5 rounded-xl flex items-start space-x-3 shadow-2xs hover:border-slate-200 transition-colors"
                 >
-                  <span className="text-lg mt-0.5 select-none">{staff.icon}</span>
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500 border border-slate-100">
+                    {staff.icon === "official" ? (
+                      <Handshake className="size-4" aria-hidden="true" />
+                    ) : (
+                      <ShieldCheck className="size-4" aria-hidden="true" />
+                    )}
+                  </span>
                   <div className="flex flex-col min-w-0">
                     <span className="text-[11px] font-medium text-slate-400 block leading-tight">
                       {staff.role}

@@ -39,7 +39,7 @@ function DetailLoading() {
           <div className="h-10 w-10 animate-pulse rounded-2xl bg-slate-200" />
         </div>
         <div className="mt-4 overflow-hidden rounded-[28px] bg-white shadow-sm">
-          <div className="h-64 animate-pulse bg-[#C91D2E]" />
+          <div className="h-64 animate-pulse bg-[#0d47a1]" />
           <div className="h-72 animate-pulse bg-white" />
         </div>
       </div>
@@ -54,7 +54,7 @@ function DetailUnavailable({ onBack, onRetry, canRetry }: {
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#edf1f5] px-6 text-center">
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#092c4d] text-[#C91D2E] shadow-lg shadow-[#092c4d]/15">
+      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#092c4d] text-[#f26b3f] shadow-lg shadow-[#092c4d]/15">
         <Megaphone className="h-6 w-6" aria-hidden="true" />
       </div>
       <p className="text-base font-extrabold tracking-tight text-[#092c4d]">Pengumuman tidak tersedia</p>
@@ -65,7 +65,7 @@ function DetailUnavailable({ onBack, onRetry, canRetry }: {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#092c4d] shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C91D2E]"
+          className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#092c4d] shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Kembali
@@ -74,7 +74,7 @@ function DetailUnavailable({ onBack, onRetry, canRetry }: {
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#C91D2E] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#C91D2E]/20 transition hover:bg-[#b01826] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C91D2E] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#f26b3f] px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#f26b3f]/20 transition hover:bg-[#dc5930] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f] focus-visible:ring-offset-2"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Coba lagi
@@ -112,15 +112,8 @@ export function AnnouncementDetailView({ announcementId }: AnnouncementDetailVie
   const title = getAnnouncementTitle(announcement, lang);
   const content = getAnnouncementContent(announcement, lang);
   const audience = getAnnouncementAudienceLabel(announcement, lang);
-  const rawSsbName = ssbProfile?.name?.trim() || "";
-  const ssbName =
-    !rawSsbName || rawSsbName.toLowerCase().includes("binna")
-      ? "Liga TopSkor"
-      : rawSsbName.replace(/\bSSB\b/g, "Akademi");
-  const ssbLogo =
-    !ssbProfile?.image || ssbProfile.image.toLowerCase().includes("binna")
-      ? "/images/logo-lts.png"
-      : ssbProfile.image;
+  const ssbName = (ssbProfile?.name?.trim() || "Liga Top Skor").replace(/\bSSB\b/g, "Akademi");
+  const ssbLogo = ssbProfile?.image?.trim() || "/images/logo-lts-emblem.png";
 
   return (
     <div className="min-h-screen bg-[#f4f7fb] pb-28 text-[#092c4d]">
@@ -129,19 +122,19 @@ export function AnnouncementDetailView({ announcementId }: AnnouncementDetailVie
           type="button"
           onClick={goBack}
           aria-label="Kembali"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[#C91D2E] transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C91D2E]"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-[#0d47a1] transition hover:bg-[#edf3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f]"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="flex min-w-0 items-center gap-2.5">
-          <img src={toPwaMediaUrl(ssbLogo) || "/bb.png"} alt={ssbName} className="h-8 w-8 rounded-full bg-white object-cover ring-1 ring-slate-200" />
+          <img src={toPwaMediaUrl(ssbLogo) || "/images/logo-lts-emblem.png"} alt={ssbName} className="h-8 w-8 rounded-full bg-white object-cover ring-1 ring-slate-200" />
           <p className="truncate text-xs font-extrabold text-[#092c4d]">{ssbName}</p>
         </div>
         <button
           type="button"
           onClick={() => setShareOpen(true)}
           aria-label={t("announcement_share")}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[#C91D2E] transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C91D2E]"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-[#0d47a1] transition hover:bg-[#edf3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f]"
         >
           <Share2 className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -149,7 +142,7 @@ export function AnnouncementDetailView({ announcementId }: AnnouncementDetailVie
 
       <main className="mx-auto max-w-lg bg-white px-5 pb-10 sm:px-7">
         <div className="pt-7">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#C91D2E]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff0ea] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#e45d36]">
             <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
             {t("dash_announcement")}
           </span>
@@ -158,7 +151,7 @@ export function AnnouncementDetailView({ announcementId }: AnnouncementDetailVie
             <span aria-hidden="true">·</span>
             <span>{formatAnnouncementDate(announcement.published_at, lang)}</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#C91D2E] font-bold">{audience}</span>
+            <span className="text-[#0d47a1]">{audience}</span>
           </p>
           <h1 className="mt-4 text-[clamp(2rem,8vw,3.15rem)] font-black leading-[1.02] tracking-[-0.06em] text-[#102a43]">
             {title}
@@ -183,8 +176,8 @@ export function AnnouncementDetailView({ announcementId }: AnnouncementDetailVie
 
         <section className="mt-8 border-t border-slate-200 pt-7">
           <div className="mb-5 flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#C91D2E]" aria-hidden="true" />
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#C91D2E]">Isi pengumuman</p>
+            <span className="h-2 w-2 rounded-full bg-[#f26b3f]" aria-hidden="true" />
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#e45d36]">Isi pengumuman</p>
           </div>
           <AnnouncementRichText
             content={content || "Tidak ada isi pengumuman."}

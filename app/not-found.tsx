@@ -8,7 +8,7 @@ import { homePathForUser } from "@/lib/nav/role-nav";
 
 export default function NotFound() {
   const user = usePwaUserStore((state) => state.user);
-  const homePath = user ? homePathForUser(user) : "/auth";
+  const homePath = user ? homePathForUser(user) : "/";
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[70vh] p-6 text-center select-none font-sans">

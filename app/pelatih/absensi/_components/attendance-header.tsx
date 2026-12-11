@@ -76,9 +76,9 @@ export function AttendanceHeader({
     (resolvedActiveDates.length + resolvedEndedDates.length) || (scheduledDates?.length ?? 0);
 
   return (
-    <div className="relative bg-[#C91D2E] px-4 sm:px-5 pt-[calc(var(--safe-top)+1rem)] pb-16 overflow-hidden shadow-lg border-b border-[#C91D2E]/50 rounded-b-[32px]">
+    <div className="relative bg-[#0D47A1] px-4 sm:px-5 pt-[calc(var(--safe-top)+1rem)] pb-16 overflow-hidden shadow-lg border-b border-[#0D47A1]/50 rounded-b-[32px]">
       <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-rose-950/20 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-400/20 rounded-full blur-2xl pointer-events-none" />
 
       {/* Title Bar */}
       <div className="flex items-center space-x-3.5 relative z-10 mb-6">
@@ -99,7 +99,7 @@ export function AttendanceHeader({
               </span>
             )}
           </div>
-          <p className="text-[11px] text-red-100 font-medium mt-0.5">
+          <p className="text-[11px] text-blue-200 font-medium mt-0.5">
             {isStaff ? "Kontrol absensi seluruh kelompok usia & tim Akademi" : t("coach_std_attendance_desc")}
           </p>
         </div>
@@ -117,15 +117,15 @@ export function AttendanceHeader({
                 aria-label="Pilih Tanggal Absensi"
               >
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition-colors shrink-0">
-                  <CalendarDays className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-100 group-hover:scale-105 transition-transform" />
+                  <CalendarDays className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-100 group-hover:scale-105 transition-transform" />
                 </div>
                 <div className="flex flex-col min-w-0 flex-1 overflow-hidden">
-                  <span className="text-[9px] text-red-100 font-semibold uppercase tracking-wide truncate">
+                  <span className="text-[9px] text-blue-200 font-semibold uppercase tracking-wide truncate">
                     {t("coach_std_attendance_date_label")}
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-white leading-tight truncate">{todayFormatted}</span>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-200 group-hover:text-white transition-transform shrink-0 ml-auto" />
+                <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-200 group-hover:text-white transition-transform shrink-0 ml-auto" />
               </button>
             </PopoverTrigger>
 
@@ -155,9 +155,9 @@ export function AttendanceHeader({
                 }}
                 modifiersClassNames={{
                   activeScheduled:
-                    "font-bold text-[#C91D2E] relative after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:bg-[#C91D2E] after:rounded-full data-[selected-single=true]:after:bg-white",
+                    "font-bold text-blue-700 relative after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:bg-blue-600 after:rounded-full data-[selected-single=true]:after:bg-white",
                   endedScheduled:
-                    "font-bold text-slate-500 relative after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:bg-slate-400 after:rounded-full data-[selected-single=true]:after:bg-white",
+                    "font-bold text-rose-600 relative after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:bg-rose-500 after:rounded-full data-[selected-single=true]:after:bg-white",
                 }}
                 onSelect={(date) => {
                   if (!date) return;
@@ -168,11 +168,11 @@ export function AttendanceHeader({
               <div className="px-3 pb-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 gap-2 flex-wrap">
                 <div className="flex items-center space-x-3">
                   <div className="flex items-center space-x-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#C91D2E] inline-block" />
+                    <span className="w-2 h-2 rounded-full bg-blue-600 inline-block" />
                     <span className="font-semibold text-slate-700">Jadwal</span>
                   </div>
                   <div className="flex items-center space-x-1.5">
-                    <span className="w-2 h-2 rounded-full bg-slate-400 inline-block" />
+                    <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
                     <span className="font-semibold text-slate-700">Berakhir</span>
                   </div>
                 </div>

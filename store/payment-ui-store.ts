@@ -8,22 +8,19 @@ interface PaymentUiState {
   activeTab: PaymentTab;
   selectedBillId: string | null;
   selectedChannel: string;
+  qrisCheckoutActive: boolean;
   receiptBillId: string | null;
-  lastAttemptId: string | null;
-  skipCheckout: boolean;
   setTab: (tab: PaymentTab) => void;
   openCheckout: (billId: string) => void;
-  openInstruction: (attemptId?: string | null) => void;
+  /** Halaman status untuk pembayaran yang masih menunggu (bukti QRIS atau VA). */
+  openInstruction: (billId: string) => void;
   openSuccess: () => void;
-  resumePendingAttempt: (payload: {
-    billId: string;
-    attemptId?: string | null;
-    channel?: string | null;
-  }) => void;
   openReceipt: (billId: string) => void;
   closeReceipt: () => void;
   setChannel: (channel: string) => void;
-  backFromFlow: () => PaymentView;
+  showQrisCheckout: () => void;
+  hideQrisCheckout: () => void;
+  backFromFlow: () => void;
   resetFlow: () => void;
   showHistory: () => void;
 }
@@ -32,8 +29,7 @@ const INITIAL_FLOW = {
   view: "list" as const,
   selectedBillId: null,
   selectedChannel: "qris",
-  lastAttemptId: null,
-  skipCheckout: false,
+  qrisCheckoutActive: false,
 };
 
 export const usePaymentUiStore = create<PaymentUiState>((set, get) => ({
@@ -42,54 +38,21 @@ export const usePaymentUiStore = create<PaymentUiState>((set, get) => ({
   receiptBillId: null,
   setTab: (activeTab) => set({ activeTab, view: "list" }),
   openCheckout: (selectedBillId) =>
-    set({
-      selectedBillId,
-      view: "checkout",
-      selectedChannel: "qris",
-      lastAttemptId: null,
-      skipCheckout: false,
-    }),
-  openInstruction: (attemptId) =>
-    set({
-      view: "instruction",
-      lastAttemptId: attemptId ?? get().lastAttemptId,
-      skipCheckout: false,
-    }),
-  openSuccess: () =>
-    set({
-      view: "success",
-      skipCheckout: false,
-    }),
-  resumePendingAttempt: ({ billId, attemptId, channel }) =>
-    set({
-      selectedBillId: billId,
-      view: "instruction",
-      lastAttemptId: attemptId ?? null,
-      selectedChannel: channel?.trim() || get().selectedChannel || "qris",
-      skipCheckout: true,
-    }),
+    set({ ...INITIAL_FLOW, selectedBillId, view: "checkout" }),
+  openInstruction: (selectedBillId) =>
+    set({ selectedBillId, view: "instruction", qrisCheckoutActive: false }),
+  openSuccess: () => set({ view: "success", qrisCheckoutActive: false }),
   openReceipt: (receiptBillId) => set({ receiptBillId }),
   closeReceipt: () => set({ receiptBillId: null }),
-  setChannel: (selectedChannel) => set({ selectedChannel }),
+  setChannel: (selectedChannel) => set({ selectedChannel, qrisCheckoutActive: false }),
+  showQrisCheckout: () => set({ qrisCheckoutActive: true }),
+  hideQrisCheckout: () => set({ qrisCheckoutActive: false }),
   backFromFlow: () => {
-    const { view, skipCheckout } = get();
-    if (view === "success") {
+    if (get().view === "success") {
       set({ ...INITIAL_FLOW, activeTab: "riwayat" });
-      return "list";
+      return;
     }
-    if (view === "instruction") {
-      if (skipCheckout) {
-        set(INITIAL_FLOW);
-        return "list";
-      }
-      set({ view: "checkout" });
-      return "checkout";
-    }
-    if (view === "checkout") {
-      set(INITIAL_FLOW);
-      return "list";
-    }
-    return "list";
+    set(INITIAL_FLOW);
   },
   resetFlow: () => set(INITIAL_FLOW),
   showHistory: () => set({ ...INITIAL_FLOW, activeTab: "riwayat" }),

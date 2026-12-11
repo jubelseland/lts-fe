@@ -73,7 +73,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     reviews: 98,
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: ["#1e3a8a", "#ffffff", "#dc2626"],
-    description: "Desain aerodinamis ala juara dunia dengan sentuhan warna merah klasik elegan. Logo Liga TopSkor bordir timbul.",
+    description: "Desain aerodinamis ala juara dunia dengan sentuhan warna biru klasik elegan. Logo Liga Top Skor bordir timbul.",
     inStock: true,
   },
   {
@@ -122,7 +122,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
   },
   {
     id: "p7",
-    name: "Scarf Ultras Liga TopSkor",
+    name: "Scarf Ultras Liga Top Skor",
     shortName: "Ultras Scarf",
     price: 125000,
     image: "/j3.jpg",

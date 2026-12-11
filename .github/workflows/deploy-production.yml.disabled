@@ -1,0 +1,238 @@
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ssb-binna-banua-pwa-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: jubelseland/ssb-binna-banua-pwa
+
+jobs:
+  build:
+    name: Build and Push Production Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Verify production variables
+        env:
+          NEXT_PUBLIC_API_MODE: ${{ vars.NEXT_PUBLIC_API_MODE }}
+          NEXT_PUBLIC_API_STAGING_URL: ${{ vars.NEXT_PUBLIC_API_STAGING_URL }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+          NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL: ${{ vars.NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL }}
+        run: |
+          echo "=== PRODUCTION BUILD VARIABLES ==="
+          echo "NEXT_PUBLIC_API_MODE=${NEXT_PUBLIC_API_MODE}"
+          echo "NEXT_PUBLIC_API_STAGING_URL=${NEXT_PUBLIC_API_STAGING_URL}"
+          echo "NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}"
+          echo "NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL=${NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL}"
+
+          if [ "${NEXT_PUBLIC_API_MODE}" != "production" ]; then
+            echo "ERROR: NEXT_PUBLIC_API_MODE must be production"
+            exit 1
+          fi
+
+          if [ "${NEXT_PUBLIC_API_BASE_URL}" != "https://binnabanuafc.com" ]; then
+            echo "ERROR: NEXT_PUBLIC_API_BASE_URL is incorrect"
+            exit 1
+          fi
+
+          if [ "${NEXT_PUBLIC_API_STAGING_URL}" != "https://binnabanuafc.com" ]; then
+            echo "ERROR: NEXT_PUBLIC_API_STAGING_URL is incorrect"
+            exit 1
+          fi
+
+          if [ -z "${NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL}" ]; then
+            echo "ERROR: NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL is empty"
+            exit 1
+          fi
+
+          echo "PRODUCTION_VARIABLES_OK"
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Build immutable production image
+        env:
+          NEXT_PUBLIC_API_MODE: ${{ vars.NEXT_PUBLIC_API_MODE }}
+          NEXT_PUBLIC_API_STAGING_URL: ${{ vars.NEXT_PUBLIC_API_STAGING_URL }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+          NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL: ${{ vars.NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_VAPID_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_VAPID_KEY }}
+        run: |
+          docker build \
+            --no-cache \
+            --build-arg "NEXT_PUBLIC_API_MODE=${NEXT_PUBLIC_API_MODE}" \
+            --build-arg "NEXT_PUBLIC_API_STAGING_URL=${NEXT_PUBLIC_API_STAGING_URL}" \
+            --build-arg "NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}" \
+            --build-arg "NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL=${NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL}" \
+            --build-arg "NEXT_PUBLIC_FIREBASE_API_KEY=${NEXT_PUBLIC_FIREBASE_API_KEY}" \
+            --build-arg "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}" \
+            --build-arg "NEXT_PUBLIC_FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}" \
+            --build-arg "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}" \
+            --build-arg "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}" \
+            --build-arg "NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}" \
+            --build-arg "NEXT_PUBLIC_FIREBASE_VAPID_KEY=${NEXT_PUBLIC_FIREBASE_VAPID_KEY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.ref.name=${GITHUB_REF_NAME}" \
+            --label "org.opencontainers.image.environment=production" \
+            -t "${REGISTRY}/${IMAGE_NAME}:prod-${GITHUB_SHA}" \
+            .
+
+      - name: Verify production bundle
+        run: |
+          IMAGE="${REGISTRY}/${IMAGE_NAME}:prod-${GITHUB_SHA}"
+
+          echo "=== VERIFY PRODUCTION URL EXISTS ==="
+
+          if ! docker run --rm \
+            --entrypoint sh \
+            "$IMAGE" \
+            -lc '
+              grep -Raq "https://binnabanuafc.com" .next 2>/dev/null
+            '; then
+            echo "ERROR: production API URL was not found in Next.js bundle"
+            exit 1
+          fi
+
+          echo "PRODUCTION_API_URL_FOUND"
+
+          echo
+          echo "=== VERIFY OLD STAGING API IS ABSENT ==="
+
+          if docker run --rm \
+            --entrypoint sh \
+            "$IMAGE" \
+            -lc '
+              grep -Raq "https://staging-ssb.jubelse.com" .next 2>/dev/null
+            '; then
+            echo "ERROR: old staging API URL is still embedded in production bundle"
+            exit 1
+          fi
+
+          echo "OLD_STAGING_API_NOT_FOUND"
+
+          echo
+          echo "=== URL AUDIT ==="
+
+          docker run --rm \
+            --entrypoint sh \
+            "$IMAGE" \
+            -lc '
+              grep -RaoE "https://[^\"'"'"'[:space:]]+" \
+                .next public server.js 2>/dev/null \
+                | grep -Ei "jubelse|binnabanua|r2\.dev" \
+                | sort -u \
+                | head -100 || true
+            '
+
+      - name: Verify image metadata
+        run: |
+          docker image inspect \
+            "${REGISTRY}/${IMAGE_NAME}:prod-${GITHUB_SHA}" \
+            --format 'IMAGE={{.RepoTags}} REVISION={{index .Config.Labels "org.opencontainers.image.revision"}} ENVIRONMENT={{index .Config.Labels "org.opencontainers.image.environment"}}'
+
+      - name: Push immutable production image
+        run: |
+          docker push "${REGISTRY}/${IMAGE_NAME}:prod-${GITHUB_SHA}"
+
+      - name: Logout GHCR
+        if: always()
+        run: |
+          docker logout ghcr.io || true
+
+  deploy:
+    name: Deploy to Production VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    needs:
+      - build
+
+    environment: production
+
+    permissions:
+      packages: read
+
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh \
+            -p "$VPS_PORT" \
+            -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "${VPS_USER}@${VPS_HOST}" \
+            "echo GITHUB_ACTIONS_SSH_OK"
+
+      - name: Login GHCR on VPS and deploy exact SHA
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | ssh \
+            -p "$VPS_PORT" \
+            -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "${VPS_USER}@${VPS_HOST}" \
+            "DOCKER_CONFIG=\$(mktemp -d); \
+             export DOCKER_CONFIG; \
+             trap 'rm -rf \"\$DOCKER_CONFIG\"' EXIT; \
+             docker login ghcr.io \
+               -u '${{ github.actor }}' \
+               --password-stdin >/dev/null && \
+             /srv/platform/scripts/deploy/ssb-binna-banua-pwa-production.sh '${GITHUB_SHA}'"

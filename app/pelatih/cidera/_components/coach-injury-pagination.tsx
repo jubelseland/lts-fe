@@ -103,7 +103,7 @@ export function CoachInjuryPagination({
                   onClick={() => onPageChange(page)}
                   className={`w-6.5 h-6.5 sm:w-7.5 sm:h-7.5 rounded-lg text-[11px] font-bold transition-all duration-150 active:scale-95 flex items-center justify-center cursor-pointer shrink-0 ${
                     isActive
-                      ? "bg-[#C91D2E] text-white shadow-xs"
+                      ? "bg-blue-600 text-white shadow-xs"
                       : "bg-slate-100/90 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
@@ -147,7 +147,7 @@ export function CoachInjuryPagination({
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2 text-slate-800 font-extrabold text-sm">
-                  <div className="w-8 h-8 rounded-xl bg-rose-50 text-[#C91D2E] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                     <Hash className="w-4 h-4" />
                   </div>
                   <span>{lang === "en" ? "Select Page" : "Pilih Halaman"}</span>
@@ -172,8 +172,8 @@ export function CoachInjuryPagination({
                     }}
                     className={`h-10 rounded-xl font-bold text-xs transition-all active:scale-95 cursor-pointer ${
                       page === currentPage
-                        ? "bg-[#C91D2E] text-white shadow-sm ring-2 ring-[#C91D2E]/25"
-                        : "bg-slate-50 hover:bg-rose-50 hover:text-[#C91D2E] border border-slate-200/70 text-slate-700"
+                        ? "bg-blue-600 text-white shadow-sm ring-2 ring-blue-600/25"
+                        : "bg-slate-50 hover:bg-blue-50 hover:text-blue-600 border border-slate-200/70 text-slate-700"
                     }`}
                   >
                     {page}

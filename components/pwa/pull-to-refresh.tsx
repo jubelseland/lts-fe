@@ -13,14 +13,14 @@ import { usePullToRefresh } from "@/lib/hooks/use-pull-to-refresh";
 import { PullRefreshHint } from "@/components/pwa/pull-refresh-hint";
 import { useTranslation } from "@/store/i18n-store";
 
-const SKIP_PREFIXES = ["/auth", "/scan-qr", "/kamera"];
+const SKIP_PREFIXES = ["/scan-qr", "/kamera"];
 const HEAVY_SPRING = { stiffness: 78, damping: 13, mass: 1.45 };
 const SNAP_SPRING = { stiffness: 240, damping: 26, mass: 0.9 };
 const OUT_MS = 520;
 
 function shouldSkip(pathname: string | null) {
   if (!pathname) return false;
-  return SKIP_PREFIXES.some((prefix) => pathname.includes(prefix));
+  return pathname === "/" || SKIP_PREFIXES.some((prefix) => pathname.includes(prefix));
 }
 
 function RefreshMark({
@@ -99,17 +99,12 @@ function RefreshMark({
 }
 
 export function PullToRefresh() {
-  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const reduceMotion = useReducedMotion();
   const { t } = useTranslation();
   const disabled = shouldSkip(pathname);
   const [leaving, setLeaving] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const { pull, progress, status, refreshing } = usePullToRefresh({
     disabled,
@@ -145,8 +140,6 @@ export function PullToRefresh() {
         ? t("ptr_hint_armed")
         : t("ptr_hint");
 
-  if (!mounted) return null;
-
   return (
     <div
       aria-hidden={!visible}
@@ -155,7 +148,7 @@ export function PullToRefresh() {
       <div className="relative mx-auto h-full w-12">
         <motion.span
           aria-hidden="true"
-          className="absolute top-0 left-1/2 origin-top -translate-x-1/2 rounded-full bg-[#C91D2E]"
+          className="absolute top-0 left-1/2 origin-top -translate-x-1/2 rounded-full bg-[#0D47A1]"
           style={{ height: stemHeight, width: stemWidth }}
           animate={{ opacity: visible && !leaving ? 0.9 : 0 }}
         />
@@ -186,7 +179,7 @@ export function PullToRefresh() {
             />
           </div>
           <motion.div
-            className="flex size-12 items-center justify-center rounded-full bg-[#C91D2E] shadow-[0_10px_28px_rgba(201,29,46,0.38)]"
+            className="flex size-12 items-center justify-center rounded-full bg-[#0D47A1] shadow-[0_10px_28px_rgba(13,71,161,0.38)]"
             animate={{
               scale: leaving ? 0.2 : status === "armed" && !refreshing ? 1.05 : 1,
             }}

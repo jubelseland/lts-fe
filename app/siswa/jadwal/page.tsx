@@ -292,13 +292,10 @@ function parseMateriText(val: unknown): string | null {
       if (parsed) return parsed;
     }
 
-    // Check localized text (e.g. { id: 'Passing', en: 'Passing' })
-    if (typeof obj.id === "string" && !isUuid(obj.id) && obj.id.trim()) {
-      return obj.id.trim();
-    }
-    if (typeof obj.en === "string" && !isUuid(obj.en) && obj.en.trim()) {
-      return obj.en.trim();
-    }
+    // Check localized text (e.g. { id: 'Passing', en: 'Passing' }).
+    // Lewat parseMateriText agar HTML dari editor (mis. "<p></p>") ikut dibersihkan.
+    const localized = parseMateriText(obj.id) || parseMateriText(obj.en);
+    if (localized) return localized;
   }
 
   return null;
@@ -664,9 +661,10 @@ function SessionCardItem({
           </button>
         ) : (
           <div className="flex items-center text-slate-700 font-semibold pt-1">
-            <BookOpen className="w-4 h-4 text-sky-500 mr-2 flex-shrink-0" />
+            <BookOpen className="w-4 h-4 text-slate-300 mr-2 flex-shrink-0" />
             <span>
-              {t("student_schedule_materi_label")}: <strong className="text-slate-900">{item.materi}</strong>
+              {t("student_schedule_materi_label")}:{" "}
+              <span className="font-medium text-slate-400 italic">{t("student_schedule_materi_empty")}</span>
             </span>
           </div>
         )}
@@ -764,6 +762,14 @@ function sanitizeMateriHtml(dirty: string): string {
   return doc.body.innerHTML;
 }
 
+// HTML kosong dari editor (mis. "<p></p>", "<p><br></p>") bukan isi materi.
+// Gambar tanpa teks tetap dihitung sebagai isi.
+function hasVisibleContent(value?: string | null): value is string {
+  if (!value?.trim()) return false;
+  if (!looksLikeHtml(value)) return true;
+  return stripHtml(value).length > 0 || /<img\b/i.test(value);
+}
+
 function MateriRichText({ content }: { content: string }) {
   const html = looksLikeHtml(content) ? sanitizeMateriHtml(content) : "";
 
@@ -795,12 +801,12 @@ function MateriDetailView({
   const { t } = useTranslation();
   const title = material?.title || session.materi;
   const body = [material?.objective, material?.description, material?.notes].find((value) => {
-    if (!value?.trim()) return false;
+    if (!hasVisibleContent(value)) return false;
     if (looksLikeHtml(value)) return true;
     return value.trim() !== title.trim();
   });
-  const steps = material?.steps ?? [];
-  const equipment = material?.equipment ?? [];
+  const steps = (material?.steps ?? []).filter(hasVisibleContent);
+  const equipment = (material?.equipment ?? []).filter(hasVisibleContent);
   const hasBody = Boolean(body?.trim() || steps.length > 0 || equipment.length > 0);
 
   return (

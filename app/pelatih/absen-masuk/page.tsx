@@ -795,6 +795,7 @@ function CoachAttendanceDashboardContent() {
       {/* 1. HEADER BANNER */}
       <AbsenHeader
         onBack={goBack}
+        onOpenHistory={() => router.push("/pelatih/absen-masuk/riwayat")}
         isEmployee={isEmployee}
         formattedTime={formattedTime}
         formattedDate={formattedDate}
@@ -867,7 +868,7 @@ export default function CoachAttendanceDashboard() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-screen bg-slate-50">
-          <Loader2 className="w-8 h-8 animate-spin text-[#C91D2E]" />
+          <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
         </div>
       }
     >

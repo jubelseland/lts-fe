@@ -35,7 +35,7 @@ export const studentMerchDict = {
     student_merch_pay_copy: "Salin",
     student_merch_pay_copied: "Nominal disalin",
     student_merch_pay_qris_hint:
-      "QRIS Liga TopSkor. Scan dari DANA, GoPay, OVO, ShopeePay, atau m-banking.",
+      "QRIS Liga Top Skor. Scan dari DANA, GoPay, OVO, ShopeePay, atau m-banking.",
     student_merch_pay_amount_hint:
       "QR ini tidak membawa nominal. Ketik jumlah ini persis di aplikasi pembayaranmu.",
     student_merch_pay_step_scan: "Scan QRIS",
@@ -148,7 +148,7 @@ export const studentMerchDict = {
     student_merch_pay_copy: "Copy",
     student_merch_pay_copied: "Amount copied",
     student_merch_pay_qris_hint:
-      "Liga TopSkor QRIS. Scan with DANA, GoPay, OVO, ShopeePay, or m-banking.",
+      "Liga Top Skor QRIS. Scan with DANA, GoPay, OVO, ShopeePay, or m-banking.",
     student_merch_pay_amount_hint:
       "This QR does not include the amount. Type this exact number in your payment app.",
     student_merch_pay_step_scan: "Scan QRIS",

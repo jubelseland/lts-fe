@@ -2,7 +2,6 @@ import type { LanguageCode } from "@/lib/i18n/dictionaries";
 import { getLocalizedText } from "@/lib/api/home/home.catalog";
 import type {
   StudentBill,
-  StudentBillDetail,
   StudentBillReceipt,
   StudentBillsSummary,
   StudentPayment,
@@ -72,6 +71,15 @@ export const PAYMENT_CHANNELS: PaymentChannelOption[] = [
 ];
 
 const CREDIT_CARD_CODES = new Set(["credit_card", "credit-card", "creditcard", "cc", "card"]);
+const VIRTUAL_ACCOUNT_CODES = new Set([
+  "va",
+  "virtual_account",
+  "virtual-account",
+  "virtualaccount",
+  "btn_va",
+  "btn-va",
+  "btnva",
+]);
 
 function paymentMethodCode(value: string | null | undefined) {
   return String(value || "").trim().toLowerCase();
@@ -83,6 +91,12 @@ export function normalizePaymentMethodCode(
 ) {
   const value = paymentMethodCode(code);
   const haystack = `${value} ${paymentMethodCode(name)}`;
+  if (
+    VIRTUAL_ACCOUNT_CODES.has(value) ||
+    /virtual[\s_-]*account|rekening[\s_-]*virtual|btn[\s_-]*va|va[\s_-]*btn/.test(haystack)
+  ) {
+    return "va";
+  }
   if (CREDIT_CARD_CODES.has(value) || /credit|kredit/.test(haystack)) return "credit_card";
   if (value === "bank") return "transfer";
   return value;
@@ -119,24 +133,9 @@ export function toCheckoutPaymentMethods(
     });
 }
 
-export function findCheckoutPaymentMethod(
-  methods: CheckoutPaymentMethod[],
-  selectedChannel: string | null | undefined,
-) {
-  const code = paymentMethodCode(selectedChannel);
-  return (
-    methods.find(
-      (method) =>
-        method.id === code ||
-        method.kind === code ||
-        method.paymentMethodId === selectedChannel,
-    ) ??
-    methods[0] ??
-    null
-  );
-}
-
 const PAID_STATUS_CODES = new Set(["paid", "lunas", "settled", "completed", "success"]);
+const CANCELLED_STATUS_CODES = new Set(["cancelled", "canceled", "dibatalkan"]);
+const APPROVED_ATTEMPT_STATUS_CODES = new Set(["approved", "approve", "disetujui"]);
 const OUTSTANDING_STATUS_CODES = new Set([
   "issued",
   "unpaid",
@@ -225,18 +224,47 @@ export function getBillNotes(bill: StudentBill | null | undefined, lang: Languag
   return getLocalizedText(bill.notes, lang);
 }
 
-export function isBillPaid(bill: Pick<StudentBill, "status" | "status_code" | "outstanding_amount">) {
+export function isBillPaid(
+  bill: Pick<StudentBill, "status" | "status_code" | "payment_status" | "outstanding_amount">,
+) {
+  if (isBillCancelled(bill)) return false;
   if (bill.outstanding_amount > 0) return false;
   const code = String(bill.status_code || "").trim().toLowerCase();
   const status = String(bill.status || "").trim().toLowerCase();
   return PAID_STATUS_CODES.has(code) || PAID_STATUS_CODES.has(status);
 }
 
+export function isBillCancelled(
+  bill: Pick<StudentBill, "status" | "status_code" | "payment_status"> | null | undefined,
+) {
+  if (!bill) return false;
+  const code = String(bill.status_code || "").trim().toLowerCase();
+  const status = String(bill.status || "").trim().toLowerCase();
+  const paymentStatus = String(bill.payment_status || "").trim().toLowerCase();
+  return (
+    CANCELLED_STATUS_CODES.has(code) ||
+    CANCELLED_STATUS_CODES.has(status) ||
+    CANCELLED_STATUS_CODES.has(paymentStatus)
+  );
+}
+
 export function isBillOutstanding(bill: StudentBill) {
+  if (isBillCancelled(bill)) return false;
   if (bill.outstanding_amount > 0) return true;
   if (isBillPaid(bill)) return false;
   const code = String(bill.status_code || "").trim().toLowerCase();
   return OUTSTANDING_STATUS_CODES.has(code);
+}
+
+export function isPaymentCancelled(payment?: StudentPayment | null) {
+  if (!payment) return false;
+  const code = String(payment.status_code || "").trim().toLowerCase();
+  const status = String(payment.status || "").trim().toLowerCase();
+  return (
+    CANCELLED_STATUS_CODES.has(code) ||
+    CANCELLED_STATUS_CODES.has(status) ||
+    isBillCancelled(payment.bill)
+  );
 }
 
 export function isBillOverdue(bill: StudentBill) {
@@ -359,7 +387,7 @@ export function getPaymentChannelLabel(
 ) {
   const option = getPaymentChannelOption(channel);
   if (option) return lang === "en" ? option.nameEn : option.nameId;
-  return firstText(channel) || "Virtual Account";
+  return firstText(channel) || (lang === "en" ? "Payment method" : "Metode pembayaran");
 }
 
 export function getPaymentAmount(payment?: StudentPayment | null) {
@@ -422,54 +450,17 @@ export function getReceiptDownloadUrl(receipt?: StudentBillReceipt | null) {
 export function isAttemptPaid(attempt: StudentPaymentAttempt | null | undefined) {
   if (!attempt) return false;
   const code = String(attempt.status_code || "").trim().toLowerCase();
-  const status = String(attempt.status || "").trim().toLowerCase();
-  return PAID_STATUS_CODES.has(code) || PAID_STATUS_CODES.has(status);
-}
-
-export function isFlowPaid(
-  bill?: StudentBill | StudentBillDetail | null,
-  attempt?: StudentPaymentAttempt | null,
-) {
-  if (isAttemptPaid(attempt)) return true;
-  if (bill && isBillPaid(bill)) return true;
-
-  const payments =
-    bill && "payments" in bill && Array.isArray(bill.payments) ? bill.payments : [];
-  return payments.some((payment) => {
-    const code = String(payment.status_code || payment.status || "").trim().toLowerCase();
-    if (PAID_STATUS_CODES.has(code)) return true;
-    return Boolean(firstText(payment.settled_at, payment.paid_at));
-  });
-}
-
-export function isAttemptPending(attempt: StudentPaymentAttempt | null | undefined) {
-  if (!attempt) return false;
-  if (isAttemptPaid(attempt)) return false;
-  if (attempt.expires_at) {
-    const expires = new Date(attempt.expires_at);
-    if (!Number.isNaN(expires.getTime()) && expires.getTime() < Date.now()) return false;
-  }
-  const code = String(attempt.status_code || attempt.status || "").trim().toLowerCase();
-  return [
-    "pending",
-    "issued",
-    "waiting",
-    "unpaid",
-    "processing",
-    "created",
-    "menunggu",
-  ].includes(code);
-}
-
-export function getLatestPendingAttempt(
-  attempts: StudentPaymentAttempt[] | null | undefined,
-) {
-  if (!Array.isArray(attempts) || attempts.length === 0) return null;
-  return [...attempts].reverse().find((attempt) => isAttemptPending(attempt)) ?? null;
+  return (
+    PAID_STATUS_CODES.has(code) ||
+    APPROVED_ATTEMPT_STATUS_CODES.has(code)
+  );
 }
 
 export function getAttemptMethodCode(attempt: StudentPaymentAttempt | null | undefined) {
   if (!attempt) return "";
+  const channel = normalizePaymentMethodCode(attempt.channel);
+  if (PAYMENT_CHANNELS.some((method) => method.id === channel)) return channel;
+
   return normalizePaymentMethodCode(
     attempt.payment_method?.code || attempt.channel,
     attempt.payment_method?.name,
@@ -488,7 +479,16 @@ export function getAttemptInstructionValue(
 export function getAttemptPaymentCode(
   attempt: StudentPaymentAttempt | null | undefined,
   bill?: StudentBill | null,
+  methodHint?: string | null,
 ) {
+  const methodCode = normalizePaymentMethodCode(methodHint) || getAttemptMethodCode(attempt);
+  const isVirtualAccount = methodCode === "va" || attempt?.provider === "btn_snap";
+
+  if (isVirtualAccount) {
+    const virtualAccountNumber = firstText(bill?.virtual_account?.number);
+    return virtualAccountNumber.replace(/\s+/g, "").toUpperCase();
+  }
+
   const live = getAttemptInstructionValue(
     attempt,
     "payment_code",

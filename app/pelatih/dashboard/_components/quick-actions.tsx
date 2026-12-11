@@ -25,20 +25,20 @@ export function QuickActions({
     {
       label: t("coach_dash_attendance"),
       icon: ClipboardCheck,
-      className: "bg-blue-50 text-blue-600 group-hover:bg-blue-100",
+      className: "bg-brand-50 text-brand-600 group-hover:bg-brand-100",
       onClick: onOpenAttendance,
     },
     {
       label: t("coach_dash_permit"),
       icon: FileText,
-      className: "bg-orange-50 text-orange-500 group-hover:bg-orange-100",
+      className: "bg-brandred-50 text-brandred-600 group-hover:bg-brandred-100",
       onClick: onOpenLeaves,
       badge: pendingLeavesCount,
     },
     {
       label: t("coach_dash_material"),
       icon: BookOpen,
-      className: "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100",
+      className: "bg-brand-50 text-brand-600 group-hover:bg-brand-100",
       onClick: onOpenMaterials,
     },
     {

@@ -64,15 +64,8 @@ export function HomeBannerDetailView({ bannerId }: HomeBannerDetailViewProps) {
     );
   }
 
-  const rawSsbName = ssbProfile?.name?.trim() || "";
-  const ssbName =
-    !rawSsbName || rawSsbName.toLowerCase().includes("binna")
-      ? "Liga TopSkor"
-      : rawSsbName.replace(/\bSSB\b/g, "Akademi");
-  const ssbLogo =
-    !ssbProfile?.image || ssbProfile.image.toLowerCase().includes("binna")
-      ? "/images/logo-lts.png"
-      : ssbProfile.image;
+  const ssbName = (ssbProfile?.name?.trim() || "Liga Top Skor").replace(/\bSSB\b/g, "Akademi");
+  const ssbLogo = ssbProfile?.image?.trim() || "/images/logo-lts-emblem.png";
 
   return (
     <div className="min-h-screen bg-white pb-28 text-[#092c4d]">
@@ -81,7 +74,7 @@ export function HomeBannerDetailView({ bannerId }: HomeBannerDetailViewProps) {
           type="button"
           onClick={goBack}
           aria-label="Kembali"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[#C91D2E] transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C91D2E]"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-[#0d47a1] transition hover:bg-[#edf3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f]"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -90,7 +83,7 @@ export function HomeBannerDetailView({ bannerId }: HomeBannerDetailViewProps) {
             <Image
               fill
               unoptimized
-              src={toPwaMediaUrl(ssbLogo) || "/bb.png"}
+              src={toPwaMediaUrl(ssbLogo) || "/images/logo-lts-emblem.png"}
               alt={ssbName}
               sizes="32px"
               className="object-cover"
@@ -103,7 +96,7 @@ export function HomeBannerDetailView({ bannerId }: HomeBannerDetailViewProps) {
 
       <main className="mx-auto max-w-lg bg-white px-5 pb-10 sm:px-7">
         <div className="pt-7">
-          <span className="inline-flex rounded-full bg-rose-50 border border-rose-200 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#C91D2E]">
+          <span className="inline-flex rounded-full bg-[#e7efff] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0d47a1]">
             Banner beranda
           </span>
           <p className="mt-4 text-[11px] font-medium text-slate-400">
@@ -115,7 +108,7 @@ export function HomeBannerDetailView({ bannerId }: HomeBannerDetailViewProps) {
         </div>
 
         <figure className="mt-7">
-          <div className="relative flex aspect-[1.65/1] items-center justify-center overflow-hidden rounded-[24px] bg-[#C91D2E] p-2 ring-1 ring-slate-200">
+          <div className="relative flex aspect-[1.65/1] items-center justify-center overflow-hidden rounded-[24px] bg-[#0d47a1] p-2 ring-1 ring-slate-200">
             {banner.image_path ? (
               <Image
                 fill
@@ -142,7 +135,7 @@ export function HomeBannerDetailView({ bannerId }: HomeBannerDetailViewProps) {
 
         {getLocalizedText(banner.description) && (
           <section className="mt-8 border-t border-slate-200 pt-7">
-            <p className="mb-5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#C91D2E]">Keterangan</p>
+            <p className="mb-5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#e45d36]">Keterangan</p>
             <AnnouncementRichText
               content={getLocalizedText(banner.description)}
               className="text-[15px] leading-7 text-slate-600"
@@ -151,7 +144,7 @@ export function HomeBannerDetailView({ bannerId }: HomeBannerDetailViewProps) {
         )}
 
         <p className="border-t border-slate-100 px-1 pb-6 pt-5 text-[10px] font-semibold text-slate-400">
-          Liga TopSkor
+          Liga Top Skor
         </p>
       </main>
 

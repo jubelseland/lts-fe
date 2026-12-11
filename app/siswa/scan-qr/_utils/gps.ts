@@ -1,10 +1,8 @@
-/** Liga TopSkor — fallback used by coach camera check-in. */
+/** Liga Top Skor — same fallback used by coach camera check-in. */
 export const LIGA_TOPSKOR_COORDS = {
   latitude: -3.31669,
   longitude: 114.59011,
 } as const;
-
-export const BINNA_BANUA_COORDS = LIGA_TOPSKOR_COORDS;
 
 export async function getStudentCheckInGps(): Promise<{
   latitude: number;
@@ -12,7 +10,7 @@ export async function getStudentCheckInGps(): Promise<{
   fromDevice: boolean;
 }> {
   if (typeof window === "undefined" || !("geolocation" in navigator)) {
-    return { ...BINNA_BANUA_COORDS, fromDevice: false };
+    return { ...LIGA_TOPSKOR_COORDS, fromDevice: false };
   }
 
   try {
@@ -30,6 +28,6 @@ export async function getStudentCheckInGps(): Promise<{
       fromDevice: true,
     };
   } catch {
-    return { ...BINNA_BANUA_COORDS, fromDevice: false };
+    return { ...LIGA_TOPSKOR_COORDS, fromDevice: false };
   }
 }

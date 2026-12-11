@@ -46,6 +46,7 @@ export default function MerchandisePaymentPage() {
   const [copied, setCopied] = useState(false);
 
   const phase = normalizeOrderStatus(order?.status);
+  const canCancelOrder = order?.status?.trim().toLowerCase() === "pending";
   const total = getOrderTotal(order);
   const { data: qris } = useMarketplaceQris(
     Boolean(order) && phase === "waiting",
@@ -258,7 +259,7 @@ export default function MerchandisePaymentPage() {
                   <div className="inline-block bg-white p-3 rounded-[22px] border border-slate-100 shadow-[0_8px_24px_rgba(79,70,229,0.08)]">
                     <img
                       src={qrisSrc}
-                      alt="QRIS Liga TopSkor"
+                      alt="QRIS Liga Top Skor"
                       className="w-[210px] h-[210px] object-contain"
                     />
                   </div>
@@ -336,7 +337,7 @@ export default function MerchandisePaymentPage() {
               ))}
             </div>
 
-            {phase === "waiting" && (
+            {canCancelOrder && (
               <>
                 <p className="text-[11px] text-center text-slate-400">
                   {t("student_merch_pay_polling")}

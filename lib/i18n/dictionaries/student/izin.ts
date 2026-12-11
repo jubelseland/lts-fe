@@ -75,7 +75,7 @@ export const studentIzinDict = {
     student_leave_toast_err_doc_desc: "Sesuai regulasi Akademi, pengajuan sakit wajib melampirkan foto bukti atau surat dokter.",
     student_leave_toast_success: "Permohonan Berhasil Dikirim! 🚀",
     student_leave_toast_success_desc1: "Surat pengajuan",
-    student_leave_toast_success_desc2: "telah disebarkan otomatis ke Pelatih Pembimbing & Admin Liga TopSkor."
+    student_leave_toast_success_desc2: "telah disebarkan otomatis ke Pelatih Pembimbing & Admin Liga Top Skor."
   },
   en: {
     student_leave_title_list: "Leave & Absence",

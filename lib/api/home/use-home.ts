@@ -9,6 +9,7 @@ import type { AnnouncementListParams } from "./home.schemas";
 export const homeQueryKeys = {
   all: ["home"] as const,
   profile: ["home", "ssb-profile"] as const,
+  adminContacts: ["home", "admin-contacts"] as const,
   banners: ["home", "banners"] as const,
   bannerDetail: (id: string) => ["home", "banner", id] as const,
   announcements: (params: AnnouncementListParams = {}) =>
@@ -27,6 +28,17 @@ export function useSsbProfile() {
   return useQuery({
     queryKey: homeQueryKeys.profile,
     queryFn: async () => (await homeService.getSsbProfile()).data ?? null,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useAdminContacts() {
+  const enabled = useHomeAuthEnabled();
+
+  return useQuery({
+    queryKey: homeQueryKeys.adminContacts,
+    queryFn: async () => (await homeService.getAdminContacts()).data ?? [],
     enabled,
     staleTime: 5 * 60 * 1000,
   });

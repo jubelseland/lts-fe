@@ -33,10 +33,10 @@ export function CoachSquadBanner({
           <button
             type="button"
             onClick={onOpenSquadModal}
-            className="w-full text-left bg-gradient-to-r from-rose-50/90 via-white to-rose-50/60 hover:from-rose-100/80 hover:to-white border border-rose-200 hover:border-rose-300 rounded-2xl p-3 transition-all shadow-xs hover:shadow-md cursor-pointer group flex items-center justify-between gap-3"
+            className="w-full text-left bg-gradient-to-r from-blue-50/90 via-white to-blue-50/60 hover:from-blue-100/80 hover:to-white border border-blue-200 hover:border-blue-300 rounded-2xl p-3 transition-all shadow-xs hover:shadow-md cursor-pointer group flex items-center justify-between gap-3"
           >
             <div className="flex items-center space-x-3 min-w-0 flex-1">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C91D2E] to-[#9B1422] text-white flex flex-col items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0D47A1] to-blue-600 text-white flex flex-col items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                 <Users className="w-4 h-4" />
                 <span className="text-[8px] font-black tracking-wider uppercase opacity-90 -mt-0.5">
                   {currentSquad?.ku || "ALL"}
@@ -44,8 +44,8 @@ export function CoachSquadBanner({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center space-x-1.5 mb-1 flex-nowrap">
-                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-rose-100/80 border border-rose-200 text-[10px] font-bold text-[#C91D2E] whitespace-nowrap shrink-0">
-                    <Sparkles className="w-3 h-3 text-[#C91D2E] shrink-0" />
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-blue-100/80 border border-blue-200 text-[10px] font-bold text-[#0D47A1] whitespace-nowrap shrink-0">
+                    <Sparkles className="w-3 h-3 text-blue-600 shrink-0" />
                     <span className="whitespace-nowrap">Akses Staff</span>
                   </span>
                   <span className="text-[10px] text-slate-400 font-medium truncate">
@@ -57,7 +57,7 @@ export function CoachSquadBanner({
                     <>
                       <span className="font-extrabold text-slate-900">{currentSquad.ku}</span>
                       {currentSquad.teamName && (
-                        <span className="text-[#C91D2E] font-semibold ml-1">
+                        <span className="text-[#0D47A1] font-semibold ml-1">
                           ({formatTeamCardName(currentSquad.teamName)})
                         </span>
                       )}
@@ -74,7 +74,7 @@ export function CoachSquadBanner({
               </div>
             </div>
 
-            <div className="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-white group-hover:bg-[#C91D2E] text-[#C91D2E] group-hover:text-white border border-rose-200 group-hover:border-[#C91D2E] text-[11px] font-bold transition-all shrink-0 shadow-2xs">
+            <div className="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-white group-hover:bg-[#0D47A1] text-[#0D47A1] group-hover:text-white border border-blue-200 group-hover:border-[#0D47A1] text-[11px] font-bold transition-all shrink-0 shadow-2xs">
               <span>Ganti</span>
               <ChevronDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
             </div>

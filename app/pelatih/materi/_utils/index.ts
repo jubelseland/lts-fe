@@ -45,7 +45,7 @@ export function findDayInWeekRange(
 
 export const getTeamBadgeDetails = () => ({
   icon: Users,
-  iconBg: "bg-[#C91D2E] text-white",
+  iconBg: "bg-[#0D47A1] text-white",
 });
 
 export function formatTeamCardName(value: string): string {

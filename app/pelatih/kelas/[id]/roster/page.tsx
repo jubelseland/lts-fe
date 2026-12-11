@@ -374,7 +374,7 @@ export default function CoachClassRosterPage() {
               Roster Pemain {ageClassFormatted}
             </h1>
             <p className="text-[11px] text-slate-500 font-medium truncate">
-              Liga TopSkor • {squadTitle}
+              Liga Top Skor • {squadTitle}
             </p>
           </div>
         </div>

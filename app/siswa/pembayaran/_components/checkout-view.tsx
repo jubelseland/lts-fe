@@ -2,15 +2,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  ArrowLeftRight,
-  Banknote,
+  AlertCircle,
   CalendarDays,
   Check,
   ChevronRight,
   Copy,
-  CreditCard,
   FileText,
   Landmark,
+  Loader2,
   QrCode,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,10 +21,11 @@ import {
   getPaymentChannelLabel,
   type CheckoutPaymentMethod,
 } from "@/lib/api/payments/payments.catalog";
-import type { StudentBill } from "@/lib/api/payments/payments.schemas";
+import type { StudentBill, StudentPaymentProof } from "@/lib/api/payments/payments.schemas";
 import { useTranslation } from "@/store/i18n-store";
 import styles from "./checkout-wallet.module.css";
 import { InvoiceSheet } from "./invoice-sheet";
+import { QrisPaymentPanel } from "./qris-payment-panel";
 import { useCountUp } from "../_utils/use-count-up";
 
 interface CheckoutViewProps {
@@ -33,16 +33,19 @@ interface CheckoutViewProps {
   methods: CheckoutPaymentMethod[];
   selectedChannel: string;
   isSubmitting: boolean;
+  qrisCheckoutActive: boolean;
+  rejectedProof: StudentPaymentProof | null;
   onSelectChannel: (channel: string) => void;
-  onSubmit: () => void;
+  onContinueQris: () => void;
+  onBackToMethods: () => void;
+  onPayVirtualAccount: () => void;
+  onQrisSubmitted: (billId: string) => void;
+  onBillChanged: (billId: string) => void;
 }
 
 const METHOD_ICONS: Record<string, typeof QrCode> = {
   qris: QrCode,
   va: Landmark,
-  transfer: ArrowLeftRight,
-  credit_card: CreditCard,
-  cash: Banknote,
 };
 
 const HEM_SEAM = "M18 34 H372";
@@ -61,8 +64,14 @@ export function CheckoutView({
   methods,
   selectedChannel,
   isSubmitting,
+  qrisCheckoutActive,
+  rejectedProof,
   onSelectChannel,
-  onSubmit,
+  onContinueQris,
+  onBackToMethods,
+  onPayVirtualAccount,
+  onQrisSubmitted,
+  onBillChanged,
 }: CheckoutViewProps) {
   const { t, lang } = useTranslation();
   const lipId = useId().replace(/:/g, "");
@@ -78,6 +87,8 @@ export function CheckoutView({
     ) ??
     methods[0] ??
     null;
+  const isQris = selected?.kind === "qris";
+  const showQrisPanel = isQris && qrisCheckoutActive;
   const dueLabel = formatPaymentDate(bill.due_date, lang);
 
   /** 2 kartu belakang + 1 kartu depan = 3 lapis. */
@@ -89,6 +100,14 @@ export function CheckoutView({
     null,
   );
   const shownCardRef = useRef(selected?.paymentMethodId ?? "");
+
+  const handlePrimaryAction = () => {
+    if (isQris) {
+      onContinueQris();
+      return;
+    }
+    onPayVirtualAccount();
+  };
 
   useEffect(() => {
     if (!selected || shownCardRef.current === selected.paymentMethodId) return;
@@ -287,7 +306,19 @@ export function CheckoutView({
         </section>
       </div>
 
-      <div className="space-y-3">
+      {rejectedProof ? (
+        <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-900">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden />
+          <div className="min-w-0">
+            <p className="text-sm font-bold">{t("student_spp_qris_rejected_title")}</p>
+            <p className="mt-1 break-words text-xs leading-5">
+              {rejectedProof.rejection_reason?.trim() || t("student_spp_qris_rejected_desc")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {!qrisCheckoutActive ? <div className="space-y-3">
         <span className="block px-1 text-[13px] font-medium text-slate-500">
           {t("student_spp_choose_method")}
         </span>
@@ -307,12 +338,13 @@ export function CheckoutView({
                 key={method.paymentMethodId}
                 type="button"
                 onClick={() => onSelectChannel(method.id)}
+                disabled={isSubmitting}
                 aria-pressed={isSelected}
                 className={`flex w-full cursor-pointer items-center gap-3.5 rounded-[22px] px-3.5 py-3.5 text-left transition-colors ${
                   isSelected
                     ? "bg-slate-50"
                     : "bg-transparent hover:bg-slate-50/80"
-                }`}
+                } disabled:cursor-not-allowed disabled:opacity-60`}
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
                   <Icon className="h-5 w-5" />
@@ -340,27 +372,54 @@ export function CheckoutView({
             );
           })}
         </div>
-      </div>
+      </div> : null}
 
-      <button
-        type="button"
-        onClick={onSubmit}
-        disabled={isSubmitting || amount <= 0 || !selected?.paymentMethodId}
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0b1220] py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(15,23,42,0.18)] transition-all hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
-      >
-        <span>
-          {isSubmitting
-            ? t("student_spp_toast_prepare_payment")
-            : `${t("student_spp_continue_with")} ${
-                selected
-                  ? lang === "en"
-                    ? selected.nameEn
-                    : selected.nameId
-                  : getPaymentChannelLabel(selectedChannel, lang)
-              }`}
-        </span>
-        {!isSubmitting ? <ChevronRight className="h-4 w-4" /> : null}
-      </button>
+      {showQrisPanel ? (
+        <QrisPaymentPanel
+          key={bill.id}
+          bill={bill}
+          isResubmission={Boolean(rejectedProof)}
+          onBack={onBackToMethods}
+          onSubmitted={onQrisSubmitted}
+          onBillChanged={onBillChanged}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={handlePrimaryAction}
+          disabled={isSubmitting || amount <= 0 || !selected}
+          aria-busy={isSubmitting}
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0b1220] py-4 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(15,23,42,0.18)] transition-all hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+          <span>
+            {isSubmitting
+              ? t("student_spp_toast_prepare_payment")
+              : isQris
+                ? rejectedProof
+                  ? t("student_spp_qris_resubmit")
+                  : t("student_spp_qris_continue")
+                : `${t("student_spp_continue_with")} ${
+                    selected
+                      ? lang === "en"
+                        ? selected.nameEn
+                        : selected.nameId
+                      : getPaymentChannelLabel(selectedChannel, lang)
+                  }`}
+          </span>
+          {!isSubmitting ? <ChevronRight className="h-4 w-4" /> : null}
+        </button>
+      )}
+
+      {isSubmitting ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-blue-100/90 bg-white/75 px-4 py-3 text-center text-xs leading-5 text-slate-600 shadow-[0_8px_24px_rgba(37,99,235,0.06)] backdrop-blur-xl"
+        >
+          {t("student_spp_va_creating_hint")}
+        </p>
+      ) : null}
 
       <InvoiceSheet
         bill={bill}

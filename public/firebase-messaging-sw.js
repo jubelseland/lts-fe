@@ -19,6 +19,15 @@ function cleanNotificationText(val, fallback = "") {
 }
 
 // 2. Intersep Event Push Native
+// Push pembayaran tagihan tidak membawa url; id tagihannya ada di source_id.
+function billPaymentUrl(data) {
+  const isBillPayment =
+    /^finance_payment_(settled|rejected)$/.test(data?.type || "") &&
+    /FinanceBill$/.test(data?.source_type || "") &&
+    data?.source_id;
+  return isBillPayment ? "/siswa/pembayaran?bill=" + encodeURIComponent(data.source_id) : "";
+}
+
 self.addEventListener("push", (event) => {
   // Hentikan listener bawaan Firebase SDK agar tidak memunculkan notifikasi mentah dengan tag <p>
   event.stopImmediatePropagation();
@@ -47,7 +56,7 @@ self.addEventListener("push", (event) => {
       raw.data?.body ||
       raw.body;
 
-    const title = cleanNotificationText(rawTitle, "Liga TopSkor");
+    const title = cleanNotificationText(rawTitle, "Liga Top Skor");
     const body = cleanNotificationText(rawBody, "Ada notifikasi baru untuk Anda.");
 
     const origin = self.location ? self.location.origin : "";
@@ -61,6 +70,7 @@ self.addEventListener("push", (event) => {
     const url =
       raw.data?.click_action ||
       raw.data?.url ||
+      billPaymentUrl(raw.data) ||
       raw.fcmOptions?.link ||
       "/siswa/notifikasi";
 
@@ -86,7 +96,7 @@ self.addEventListener("push", (event) => {
     const uniqueTag =
       raw.data?.id || raw.messageId
         ? String(raw.data?.id || raw.messageId)
-        : "bbfc-notif-" + Date.now();
+        : "lts-notif-" + Date.now();
 
     // 2. Munculkan System Notification Popup (OS banner di Windows / Android)
     const options = {
@@ -154,7 +164,7 @@ messaging.onBackgroundMessage((payload) => {
     payload.notification?.body ||
     payload.data?.body;
 
-  const title = cleanNotificationText(rawTitle, "Liga TopSkor");
+  const title = cleanNotificationText(rawTitle, "Liga Top Skor");
   const body = cleanNotificationText(rawBody, "Ada notifikasi baru untuk Anda.");
 
   const origin = self.location ? self.location.origin : "";
@@ -168,6 +178,7 @@ messaging.onBackgroundMessage((payload) => {
   const url =
     payload.data?.click_action ||
     payload.data?.url ||
+    billPaymentUrl(payload.data) ||
     payload.fcmOptions?.link ||
     "/siswa/notifikasi";
 
@@ -189,7 +200,7 @@ messaging.onBackgroundMessage((payload) => {
   const uniqueTag =
     payload.data?.id || payload.messageId
       ? String(payload.data?.id || payload.messageId)
-      : "bbfc-notif-" + Date.now();
+      : "lts-notif-" + Date.now();
 
   const notificationOptions = {
     body,

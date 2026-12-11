@@ -195,7 +195,7 @@ export const initForegroundMessageListener = async (
 
       // Dispatch custom event agar halaman / badge unread otomatis refresh
       window.dispatchEvent(
-        new CustomEvent("bbfc-notification-received", {
+        new CustomEvent("lts-notification-received", {
           detail: payload,
         }),
       );

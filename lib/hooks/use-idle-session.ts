@@ -17,7 +17,7 @@ export function useIdleSession(onExpire: () => void) {
     hasPersistentPwaSession(state.user),
   );
   const enabled =
-    isAuthenticated && !persistSession && !pathname.includes("/auth");
+    isAuthenticated && !persistSession && pathname !== "/";
   const phase = useIdleSessionStore((state) => state.phase);
   const remaining = useIdleSessionStore((state) => state.remaining);
   const onExpireRef = useRef(onExpire);

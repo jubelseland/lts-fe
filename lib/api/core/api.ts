@@ -72,7 +72,7 @@ export async function fetchApi<T>(
     });
   } catch {
     const apiError: any = new Error(
-      "Tidak bisa terhubung ke server. Periksa koneksi dan coba lagi.",
+      "Tidak bisa terhubung ke server. Coba lagi, atau buka apps di https://app-dev.jubelse.com.",
     );
     apiError.status = 0;
     throw apiError;

@@ -61,6 +61,7 @@ const PREFIX_PARENT: Array<[prefix: string, parent: string]> = [
   ["/siswa/pengumuman/", "/siswa/dashboard"],
   ["/siswa/banner/", "/siswa/dashboard"],
   ["/pelatih/absen-masuk/kamera", "/pelatih/absen-masuk"],
+  ["/pelatih/absen-masuk/riwayat", "/pelatih/absen-masuk"],
   ["/pelatih/kelas/", "/pelatih/kelas"],
   ["/pelatih/cidera/", "/pelatih/cidera"],
   ["/pelatih/pengumuman/", "/pelatih/dashboard"],

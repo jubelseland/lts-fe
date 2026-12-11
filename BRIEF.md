@@ -1,11 +1,11 @@
-# Brief FE — SSB Binna Banua PWA
+# Brief FE — Liga Top Skor PWA
 
 **Tanggal:** 19 Agustus 2026  
 **Status sprint tiket FE:** selesai (mock, belum Laravel live)
 
-Portal PWA Sekolah Sepak Bola Binna Banua. Mobile-first, multi-tenant via slug `[domain]`. Auth JWT siap diganti ke API Laravel tanpa NextAuth/Clerk.
+Portal PWA Sekolah Sepak Bola Liga Top Skor. Mobile-first, multi-tenant via slug `[domain]`. Auth JWT siap diganti ke API Laravel tanpa NextAuth/Clerk.
 
-------==
+---
 
 ## Tiket FE (5 item) — selesai 19 Agustus 2026
 

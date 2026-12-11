@@ -193,7 +193,7 @@ export default function CoachInjuryDetailPage() {
                   type="button"
                   onClick={handleApprove}
                   disabled={approveInjury.isPending || rejectInjury.isPending}
-                  className="h-11 rounded-xl bg-[#C91D2E] text-xs font-bold text-white hover:bg-[#b01826]"
+                  className="h-11 rounded-xl bg-blue-600 text-xs font-bold text-white hover:bg-blue-700"
                 >
                   {approveInjury.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
                   Setujui

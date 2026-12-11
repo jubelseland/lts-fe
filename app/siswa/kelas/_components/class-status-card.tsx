@@ -37,7 +37,7 @@ export function ClassStatusCard({
         type="button"
         onClick={onAction}
         disabled={actionDisabled || actionPending}
-        className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#C91D2E] px-4 py-2.5 text-sm font-bold text-white transition-transform hover:bg-[#b01826] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C91D2E]/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100"
+        className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0D47A1] px-4 py-2.5 text-sm font-bold text-white transition-transform hover:bg-[#0B3D8C] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0D47A1]/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         {isError ? (
           <RefreshCw className={`size-3.5 ${actionPending ? "animate-spin" : ""}`} aria-hidden="true" />

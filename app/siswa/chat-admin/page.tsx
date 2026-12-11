@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowLeft, Headphones, ChevronDown, Phone, Copy, Check } from "lucide-react";
+import { ArrowLeft, Headphones, Phone, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { MobileDock } from "@/components/layouts/mobile-dock";
 import { useSectionBack } from "@/lib/nav/use-section-back";
+import { useAdminContacts, useSsbProfile } from "@/lib/api/home/use-home";
+import { formatPhoneDisplay, toWhatsAppNumber } from "@/lib/text/phone";
 
 interface AdminContact {
   id: string;
@@ -21,41 +31,33 @@ function WhatsAppIcon({ className = "w-5 h-5" }: { className?: string }) {
   );
 }
 
-const ADMIN_CONTACTS: AdminContact[] = [
-  {
-    id: "admin-1",
-    name: "Admin 1",
-    phoneDisplay: "0811-1111-1111",
-    waNumber: "628111111111",
-  },
-  {
-    id: "admin-2",
-    name: "Admin 2",
-    phoneDisplay: "0822-2222-2222",
-    waNumber: "628222222222",
-  },
-  {
-    id: "admin-3",
-    name: "Admin 3",
-    phoneDisplay: "0833-3333-3333",
-    waNumber: "628333333333",
-  },
-];
-
 export default function ChatAdminPage() {
   const { goBack } = useSectionBack();
-  const [selectedAdminId, setSelectedAdminId] = useState<string>(ADMIN_CONTACTS[0].id);
+  const { data: adminContacts, isLoading } = useAdminContacts();
+  const { data: ssbProfile } = useSsbProfile();
+  const [selectedAdminId, setSelectedAdminId] = useState<string>("");
   const [isCopied, setIsCopied] = useState(false);
 
+  const academyName = ssbProfile?.name?.trim() || "Liga Top Skor";
+
+  const contacts: AdminContact[] = (adminContacts ?? [])
+    .filter((contact) => toWhatsAppNumber(contact.number))
+    .map((contact, index) => ({
+      id: `${index}-${contact.number}`,
+      name: contact.name?.trim() || "Kontak Admin",
+      phoneDisplay: formatPhoneDisplay(contact.number),
+      waNumber: toWhatsAppNumber(contact.number),
+    }));
+
   const selectedAdmin =
-    ADMIN_CONTACTS.find((admin) => admin.id === selectedAdminId) || ADMIN_CONTACTS[0];
+    contacts.find((admin) => admin.id === selectedAdminId) || contacts[0] || null;
 
   // Fungsi untuk menyalin nomor WhatsApp
   const handleCopyNumber = () => {
     if (!selectedAdmin) return;
     navigator.clipboard.writeText(selectedAdmin.phoneDisplay);
     setIsCopied(true);
-    toast.success(`Nomor ${selectedAdmin.name} disalin! 📋`, { duration: 1800 });
+    toast.success(`Nomor ${selectedAdmin.name} disalin`, { duration: 1800 });
     setTimeout(() => setIsCopied(false), 2000);
   };
 
@@ -63,10 +65,10 @@ export default function ChatAdminPage() {
   const handleOpenWhatsApp = () => {
     if (!selectedAdmin) return;
     const text = encodeURIComponent(
-      `Halo ${selectedAdmin.name}, saya siswa/wali siswa Liga TopSkor ingin bertanya...`
+      `Halo ${selectedAdmin.name}, saya siswa/wali siswa ${academyName} ingin bertanya...`
     );
     toast.success(`Menghubungkan ke WhatsApp ${selectedAdmin.name}...`, { duration: 2000 });
-    window.open(`https://wa.me/${selectedAdmin.waNumber}?text=${text}`, "_blank");
+    window.open(`https://wa.me/${selectedAdmin.waNumber}?text=${text}`, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -89,47 +91,55 @@ export default function ChatAdminPage() {
         {/* CARD UTAMA */}
         <div className="bg-white rounded-[32px] p-6 sm:p-8 shadow-sm border border-slate-100 flex flex-col items-center text-center relative overflow-hidden">
           {/* Ornamen Latar Belakang */}
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-rose-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-blue-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
           <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-emerald-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
 
           {/* Ikon Headset / Pusat Bantuan */}
-          <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-rose-50 to-emerald-50 rounded-full flex items-center justify-center mb-6 shadow-inner border border-white">
+          <div className="relative z-10 w-24 h-24 bg-gradient-to-br from-blue-50 to-emerald-50 rounded-full flex items-center justify-center mb-6 shadow-inner border border-white">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm">
-              <Headphones className="w-8 h-8 text-[#C91D2E]" />
+              <Headphones className="w-8 h-8 text-blue-600" />
             </div>
           </div>
 
           {/* Judul & Deskripsi */}
           <h2 className="relative z-10 text-xl font-black text-slate-900 mb-2 tracking-tight">
-            Layanan Admin<br />Liga TopSkor
+            Layanan Admin<br />{academyName}
           </h2>
           <p className="relative z-10 text-xs sm:text-sm text-slate-500 leading-relaxed mb-6 px-1">
-            Pilih kontak admin di bawah ini untuk tersambung langsung melalui <strong>WhatsApp resmi Liga TopSkor</strong>.
+            Pilih kontak admin di bawah ini untuk tersambung langsung melalui <strong>WhatsApp resmi {academyName}</strong>.
           </p>
 
           {/* DROPDOWN PILIHAN ADMIN DENGAN LABEL NOMOR WA */}
           <div className="relative z-10 w-full mb-5 text-left">
-            <label className="block text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+            <Label
+              htmlFor="admin-contact"
+              className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-700"
+            >
               <Phone className="w-3.5 h-3.5 text-emerald-600" />
               <span>Pilih Kontak Admin</span>
-            </label>
+            </Label>
 
-            <div className="relative">
-              <select
-                value={selectedAdminId}
-                onChange={(e) => setSelectedAdminId(e.target.value)}
-                className="w-full appearance-none bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 rounded-2xl px-4 py-3.5 text-xs sm:text-sm font-semibold text-slate-800 pr-10 transition-all outline-hidden cursor-pointer"
+            <Select
+              value={selectedAdmin?.id ?? ""}
+              onValueChange={setSelectedAdminId}
+              disabled={contacts.length === 0}
+            >
+              <SelectTrigger
+                id="admin-contact"
+                className="h-auto w-full cursor-pointer rounded-2xl border-slate-200 bg-slate-50 px-4 py-3.5 text-xs font-semibold text-slate-800 hover:border-slate-300 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/15 sm:text-sm"
               >
-                {ADMIN_CONTACTS.map((admin) => (
-                  <option key={admin.id} value={admin.id}>
+                <SelectValue
+                  placeholder={isLoading ? "Memuat kontak admin..." : "Kontak admin belum tersedia"}
+                />
+              </SelectTrigger>
+              <SelectContent className="rounded-2xl">
+                {contacts.map((admin) => (
+                  <SelectItem key={admin.id} value={admin.id} className="text-xs font-semibold sm:text-sm">
                     {admin.name} - {admin.phoneDisplay}
-                  </option>
+                  </SelectItem>
                 ))}
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-                <ChevronDown className="w-4 h-4" />
-              </div>
-            </div>
+              </SelectContent>
+            </Select>
 
             {/* DETAIL KARTU ADMIN TERPILIH */}
             {selectedAdmin && (
@@ -170,7 +180,8 @@ export default function ChatAdminPage() {
           {/* TOMBOL WHATSAPP */}
           <button
             onClick={handleOpenWhatsApp}
-            className="relative z-10 w-full bg-[#25D366] hover:bg-[#1DA851] text-white font-bold py-3.5 sm:py-4 rounded-2xl flex items-center justify-center gap-2.5 transition-all active:scale-95 shadow-lg shadow-[#25D366]/30 text-sm sm:text-base cursor-pointer"
+            disabled={!selectedAdmin}
+            className="relative z-10 w-full bg-[#25D366] hover:bg-[#1DA851] text-white font-bold py-3.5 sm:py-4 rounded-2xl flex items-center justify-center gap-2.5 transition-all active:scale-95 shadow-lg shadow-[#25D366]/30 text-sm sm:text-base cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
           >
             <WhatsAppIcon className="w-5 h-5" />
             <span>Hubungi via WhatsApp</span>

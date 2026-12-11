@@ -2,17 +2,17 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Liga TopSkor",
+    name: "Liga Top Skor",
     short_name: "LTS",
     description:
-      "LTS Apps — portal resmi Liga TopSkor. Jadwal, rapor, dan kompetisi dalam satu genggaman.",
+      "LTS Apps — portal pemain Liga Top Skor. Jadwal, rapor, dan latihan dalam satu genggaman.",
     start_url: "/",
     scope: "/",
     display: "fullscreen",
     display_override: ["fullscreen", "standalone"],
     orientation: "portrait",
-    background_color: "#C91D2E",
-    theme_color: "#C91D2E",
+    background_color: "#2B3990",
+    theme_color: "#000000",
     lang: "id",
     categories: ["sports", "education"],
     prefer_related_applications: false,

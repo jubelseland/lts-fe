@@ -59,7 +59,7 @@ export function AttendanceFloatingBar({
                 : isAllAttended
                 ? "bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-[0_6px_20px_rgba(16,185,129,0.35)]"
                 : attendedCount > 0
-                ? "bg-[#C91D2E] hover:bg-[#b01826] text-white shadow-[0_6px_20px_rgba(201,29,46,0.3)]"
+                ? "bg-[#0D47A1] hover:bg-blue-800 text-white shadow-[0_6px_20px_rgba(13,71,161,0.3)]"
                 : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed shadow-none"
             }`}
           >

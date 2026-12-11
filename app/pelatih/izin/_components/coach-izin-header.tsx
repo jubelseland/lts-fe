@@ -44,7 +44,7 @@ export function CoachIzinHeader({
   });
 
   return (
-    <div className="relative bg-[#C91D2E] px-5 pt-[calc(var(--safe-top)+1rem)] pb-16 overflow-hidden shadow-md">
+    <div className="relative bg-[#0D47A1] px-5 pt-[calc(var(--safe-top)+1rem)] pb-16 overflow-hidden shadow-md">
       <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
 
       <div className="flex items-start justify-between relative z-10">
@@ -62,7 +62,7 @@ export function CoachIzinHeader({
                 ? "Cuti & Izin Pegawai"
                 : t("coach_leave_management") || "Persetujuan Izin Siswa"}
             </h1>
-            <p className="text-[11px] text-red-100 font-medium mt-0.5 leading-snug">
+            <p className="text-[11px] text-blue-200 font-medium mt-0.5 leading-snug">
               {viewScope === "pegawai"
                 ? "Kelola & ajukan permohonan izin/cuti kerja Anda"
                 : t("coach_leave_desc") || "Kelola permohonan izin & sakit siswa binaan"}
@@ -95,7 +95,7 @@ export function CoachIzinHeader({
 
       {/* TOGGLE SCOPE PILL (IZIN SISWA VS CUTI PEGAWAI) DENGAN SWIPE TAB GESTURES */}
       <div className="relative z-10 mt-5 select-none" {...swipeHandlers}>
-        <div className="border border-white/20 bg-rose-950/25 shadow-inner backdrop-blur-md rounded-2xl p-1 flex items-center justify-between relative touch-pan-y">
+        <div className="border border-white/20 bg-sky-950/25 shadow-inner backdrop-blur-md rounded-2xl p-1 flex items-center justify-between relative touch-pan-y">
           {[
             {
               value: "siswa" as const,
@@ -117,7 +117,7 @@ export function CoachIzinHeader({
                 type="button"
                 onClick={() => onViewScopeChange(item.value)}
                 className={`relative flex-1 py-2 rounded-xl text-xs font-bold transition-colors duration-200 cursor-pointer z-10 flex items-center justify-center gap-1.5 text-center ${
-                  isActive ? "text-[#C91D2E]" : "text-white/80 hover:text-white"
+                  isActive ? "text-[#0D47A1]" : "text-white/80 hover:text-white"
                 }`}
               >
                 {isActive && (

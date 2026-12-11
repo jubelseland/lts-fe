@@ -101,7 +101,7 @@ export function HomeBannerCarousel({ detailBasePath = "/siswa/banner" }: HomeBan
       <div className="flex aspect-[2.55/1] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-white/25 bg-white/10 px-5 text-center">
         <ImageOff className="mb-2 h-6 w-6 text-white/70" aria-hidden="true" />
         <p className="text-xs font-semibold text-white">Belum ada banner aktif</p>
-        <p className="mt-1 text-[10px] text-sky-100/80">Banner terbaru dari akademi akan tampil di sini.</p>
+        <p className="mt-1 text-[10px] text-brand-100/80">Banner terbaru dari akademi akan tampil di sini.</p>
       </div>
     );
   }
@@ -131,7 +131,7 @@ export function HomeBannerCarousel({ detailBasePath = "/siswa/banner" }: HomeBan
               tabIndex={banner.id === activeBanner.id ? 0 : -1}
               onClick={() => openDetail(banner.id)}
               onKeyDown={(event) => handleKeyDown(event, banner.id)}
-              className="relative aspect-[2.55/1] min-w-full shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/20 bg-slate-900/20 shadow-md outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#C91D2E]"
+              className="relative aspect-[2.55/1] min-w-full shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/20 bg-slate-900/20 shadow-md outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B3990]"
               style={{ width: getSwipePanelWidth(banners.length) }}
               aria-label="Buka detail banner"
               aria-hidden={banner.id === activeBanner.id ? undefined : true}
@@ -148,7 +148,7 @@ export function HomeBannerCarousel({ detailBasePath = "/siswa/banner" }: HomeBan
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full items-center justify-center bg-linear-to-br from-sky-700 to-emerald-700 px-6 text-center text-sm font-semibold text-white">
+                <div className="flex h-full items-center justify-center bg-linear-to-br from-brand-700 to-brandred-700 px-6 text-center text-sm font-semibold text-white">
                   {description || "Informasi terbaru akademi"}
                 </div>
               )}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { MobileDock } from "@/components/layouts/mobile-dock";
 import { HomeBannerCarousel } from "@/components/features/student/home-banner-carousel";
 import { usePwaUserStore } from "@/store/pwa-user-store";
+import { usePaymentUiStore } from "@/store/payment-ui-store";
 import { resolveAvatarUrl } from "@/lib/auth/config";
 import { useSsbProfile } from "@/lib/api/home/use-home";
 import {
@@ -36,6 +37,8 @@ import { getStudentAttendanceSummaryView } from "./_utils/attendance-summary";
 export default function StudentDashboardPage() {
   const router = useRouter();
   const user = usePwaUserStore((state) => state.user);
+  const resetPaymentFlow = usePaymentUiStore((state) => state.resetFlow);
+  const setPaymentTab = usePaymentUiStore((state) => state.setTab);
   const [dashboardNow] = useState(() => Date.now());
   const dashboardPeriod = useMemo(() => {
     const date = new Date(dashboardNow);
@@ -91,16 +94,22 @@ export default function StudentDashboardPage() {
 
   const rawSsbName = ssbProfile?.name?.trim() || "";
   const ssbName =
-    !rawSsbName || rawSsbName.toLowerCase().includes("binna") ? "Liga TopSkor" : rawSsbName;
+    !rawSsbName || rawSsbName.toLowerCase().includes("binna") ? "Liga Top Skor" : rawSsbName;
   const ssbImage =
     !ssbProfile?.image || ssbProfile.image.toLowerCase().includes("binna")
-      ? "/images/logo-lts.png"
+      ? "/images/logo-lts-emblem.png"
       : ssbProfile.image;
 
-  const navigate = (path: string) => router.push(path);
+  const navigate = (path: string) => {
+    if (path === "/siswa/pembayaran") {
+      resetPaymentFlow();
+      setPaymentTab("tagihan");
+    }
+    router.push(path);
+  };
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#F4F4F5] text-[#27272A] pb-36">
+    <div className="flex flex-col w-full min-h-screen bg-white text-slate-800 pb-28">
       <DashboardHeader
         ssbName={ssbName}
         ssbImage={ssbImage}

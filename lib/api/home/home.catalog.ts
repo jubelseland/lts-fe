@@ -1,3 +1,4 @@
+import { htmlToText } from "@/lib/text/html-to-text";
 import type { Announcement, AnnouncementTarget } from "./home.schemas";
 
 export function getLocalizedText(
@@ -33,7 +34,7 @@ export function getAnnouncementContent(
 }
 
 export function stripHtml(value: string) {
-  return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return htmlToText(value);
 }
 
 export function formatAnnouncementDate(

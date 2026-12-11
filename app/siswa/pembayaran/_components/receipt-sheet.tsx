@@ -14,11 +14,13 @@ import {
   formatIdr,
   formatPaymentDate,
   formatPaymentDateTime,
+  getAttemptMethodCode,
   getBillTitle,
   getPaymentAmount,
   getPaymentChannelLabel,
   getPaymentPaidAt,
   getReceiptDownloadUrl,
+  isAttemptPaid,
   triggerBlobDownload,
 } from "@/lib/api/payments/payments.catalog";
 import {
@@ -26,6 +28,8 @@ import {
   useStudentBill,
   useStudentBillPayments,
   useStudentBillReceipt,
+  useStudentPaymentMethods,
+  useStudentPaymentProofs,
 } from "@/lib/api/payments/use-payments";
 import { useTranslation } from "@/store/i18n-store";
 import { useCountUp } from "../_utils/use-count-up";
@@ -42,7 +46,9 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
   const billQuery = useStudentBill(billId);
   const paymentsQuery = useStudentBillPayments(billId);
   const receiptQuery = useStudentBillReceipt(billId, { enabled: open });
+  const paymentMethodsQuery = useStudentPaymentMethods();
   const downloadReceipt = useDownloadBillReceipt();
+  const proofsQuery = useStudentPaymentProofs(open ? billId : null);
 
   const receipt = receiptQuery.data ?? null;
   const bill = receipt?.bill
@@ -59,17 +65,39 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
       ? billQuery.data.payments
       : [];
   const latestPayment = payments[0];
-  const rawTenantName = ssbProfile?.name?.trim() || "";
-  const tenantName =
-    !rawTenantName || rawTenantName.toLowerCase().includes("binna")
-      ? "Liga TopSkor"
-      : rawTenantName.replace(/\bSSB\b/g, "Akademi");
-  const rawLogo = receipt?.logo_url?.trim() || ssbProfile?.image?.trim() || "";
-  const tenantLogo =
-    !rawLogo || rawLogo.toLowerCase().includes("binna") ? "/images/logo-lts.png" : rawLogo;
+  const paymentAttempts = billQuery.data?.payment_attempts ?? [];
+  const linkedAttempt = latestPayment
+    ? paymentAttempts.find((attempt) => attempt.id === latestPayment.payment_attempt_id) ??
+      paymentAttempts.find((attempt) => attempt.payment_id === latestPayment.id) ??
+      paymentAttempts.find(
+        (attempt) =>
+          attempt.payment_method_id === latestPayment.payment_method_id &&
+          isAttemptPaid(attempt),
+      ) ??
+      null
+    : null;
+  const latestPaidAttempt = [...paymentAttempts].reverse().find(isAttemptPaid) ?? null;
+  const receiptAttempt = linkedAttempt ?? latestPaidAttempt;
+  const paymentMethodById = paymentMethodsQuery.data?.find(
+    (method) =>
+      method.id === latestPayment?.payment_method_id ||
+      method.id === receiptAttempt?.payment_method_id,
+  );
+  const receiptPaymentChannel =
+    getAttemptMethodCode(receiptAttempt) ||
+    latestPayment?.payment_method?.code ||
+    paymentMethodById?.code ||
+    latestPayment?.channel ||
+    latestPayment?.method ||
+    "";
+  const tenantName = (ssbProfile?.name?.trim() || "Liga Top Skor").replace(/\bSSB\b/g, "Akademi");
+  const tenantLogo = receipt?.logo_url?.trim() || ssbProfile?.image?.trim() || "/images/logo-lts-emblem.png";
   const paidAmount = bill
     ? bill.total_paid || getPaymentAmount(latestPayment) || bill.amount_due
     : 0;
+  // Biaya yang ditanggung siswa hanya ada di bukti QRIS; fee_amount di riwayat bukan angka ini.
+  const paidProofs = (proofsQuery.data ?? []).filter((proof) => proof.status === "paid");
+  const adminFee = paidProofs.reduce((sum, proof) => sum + proof.payer_fee_amount, 0);
   const animatedAmount = useCountUp(
     paidAmount,
     undefined,
@@ -107,7 +135,7 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
 
   return (
     <BottomSheet open={open} onClose={onClose} labelledBy="receipt-sheet-title">
-      <div className="space-y-4 pb-4">
+      <div className="max-h-[calc(100dvh-6rem)] space-y-4 overflow-y-auto pb-4">
         <div>
           <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
             {t("student_spp_receipt")}
@@ -213,11 +241,15 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
               />
               <NotaRow
                 label={t("student_spp_nota_channel")}
-                value={getPaymentChannelLabel(
-                  latestPayment?.channel || latestPayment?.method,
-                  lang,
-                )}
+                value={getPaymentChannelLabel(receiptPaymentChannel, lang)}
               />
+              {paidProofs.length > 0 ? (
+                <>
+                  <NotaRow label={t("student_spp_qris_principal")} value={formatIdr(paidAmount)} />
+                  <NotaRow label={t("student_spp_qris_fee")} value={formatIdr(adminFee)} />
+                  <NotaRow label={t("student_spp_success_total")} value={formatIdr(paidAmount + adminFee)} />
+                </>
+              ) : null}
             </dl>
 
             {/* {payments.length > 0 ? (

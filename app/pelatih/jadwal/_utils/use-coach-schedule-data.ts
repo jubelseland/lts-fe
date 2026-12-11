@@ -1,7 +1,7 @@
 import { useMemo, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatKelompokUsia } from "@/lib/api/coach/use-coach";
-import { getLocalizedText } from "@/lib/api/home/home.catalog";
+import { getLocalizedText, stripHtml } from "@/lib/api/home/home.catalog";
 import {
   useCoachSchedules,
 } from "@/lib/api/schedules/use-schedules";
@@ -600,7 +600,7 @@ export function useCoachScheduleData({
         ageClassMap
       );
       const resolved = getLocalizedText(rawResolved);
-      if (resolved && resolved !== "Liga TopSkor" && resolved !== "SSB Binna Banua" && !resolved.includes("U 12 (Tim Utama)")) {
+      if (resolved && resolved !== "Liga Top Skor" && resolved !== "Liga TopSkor" && !resolved.includes("U 12 (Tim Utama)")) {
         return {
           ku: "",
           teamName: resolved,
@@ -816,7 +816,7 @@ export function useCoachScheduleData({
           sch.notes ||
           sch.materi;
         const materi =
-          getLocalizedText(rawMateri) ||
+          stripHtml(getLocalizedText(rawMateri)) ||
           (ku ? `Materi Latihan ${ku}` : "Materi Latihan");
         const status = sessionStatusOverrides[String(sch.id)] || resolveSessionStatus(sch);
 

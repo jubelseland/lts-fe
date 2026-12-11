@@ -115,7 +115,7 @@ function ExpandingCaptureButton({
         disabled || reduceMotion ? undefined : { scale: 0.975, x: "-50%" }
       }
       transition={captureSpring}
-      className={`absolute top-0 left-1/2 flex h-12 items-center justify-center overflow-hidden rounded-full bg-[#C91D2E] text-sm font-semibold text-white shadow-[0_10px_28px_rgba(201,29,46,0.38)] transition-all hover:bg-[#b01826] active:bg-[#961420] ${
+      className={`absolute top-0 left-1/2 flex h-12 items-center justify-center overflow-hidden rounded-full bg-sky-400 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(14,165,233,0.38)] ${
         disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
       }`}
     >
@@ -561,7 +561,7 @@ export function FaceCheckinView({ onSwitchToQr }: FaceCheckinViewProps) {
 
       {isStartingCamera && !cameraError && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/70 backdrop-blur-md">
-          <Loader2 className="mb-3 h-10 w-10 animate-spin text-[#C91D2E]" />
+          <Loader2 className="mb-3 h-10 w-10 animate-spin text-sky-400" />
           <p className="text-sm font-medium text-white/80">Membuka kamera...</p>
         </div>
       )}
@@ -657,7 +657,7 @@ export function FaceCheckinView({ onSwitchToQr }: FaceCheckinViewProps) {
                 className="relative h-full w-full origin-left overflow-hidden rounded-full"
                 style={{ transform: `scaleX(${Math.max(scanProgress, 0) / 100})` }}
               >
-                <div className="absolute inset-0 bg-linear-to-r from-[#9B1422] via-[#C91D2E] to-[#f87171]" />
+                <div className="absolute inset-0 bg-linear-to-r from-[#1d4ed8] via-[#38bdf8] to-[#bae6fd]" />
                 {!reduceMotion && scanProgress > 0 && (
                   <motion.div
                     className="absolute inset-y-0 w-2/5 bg-linear-to-r from-transparent via-white/70 to-transparent"

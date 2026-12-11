@@ -16,8 +16,6 @@ interface GlassBottomSheetProps {
   children: React.ReactNode;
   labelledBy?: string;
   showClose?: boolean;
-  variant?: "dark" | "light";
-  className?: string;
 }
 
 const DISMISS_OFFSET = 96;
@@ -29,8 +27,6 @@ export function GlassBottomSheet({
   children,
   labelledBy,
   showClose = true,
-  variant = "dark",
-  className = "",
 }: GlassBottomSheetProps) {
   const dragControls = useDragControls();
   const y = useMotionValue(0);
@@ -100,33 +96,21 @@ export function GlassBottomSheet({
                   }
                   y.set(0);
                 }}
-                className={`relative rounded-t-[32px] ${
-                  variant === "light"
-                    ? "border-t border-slate-200/80 bg-white text-slate-800 shadow-[0_-18px_60px_rgba(0,0,0,0.2)]"
-                    : "border border-white/25 border-b-0 bg-slate-950/55 backdrop-blur-2xl shadow-[0_-18px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]"
-                } ${className}`}
+                className="relative rounded-t-[32px] border border-white/25 border-b-0 bg-slate-950/55 backdrop-blur-2xl shadow-[0_-18px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]"
               >
                 <div
                   onPointerDown={(event) => dragControls.start(event)}
                   className="flex items-center justify-center pt-3 pb-3 cursor-grab active:cursor-grabbing select-none touch-none"
                   aria-label="Geser ke bawah untuk menutup"
                 >
-                  <div
-                    className={`w-12 h-1.5 rounded-full ${
-                      variant === "light" ? "bg-slate-300" : "bg-white/45"
-                    }`}
-                  />
+                  <div className="w-12 h-1.5 rounded-full bg-white/45" />
                 </div>
 
                 {showClose && (
                   <button
                     type="button"
                     onClick={onClose}
-                    className={`absolute top-4 right-4 p-2 rounded-full transition-all active:scale-95 ${
-                      variant === "light"
-                        ? "bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600"
-                        : "bg-white/10 hover:bg-white/15 border border-white/20 text-white/80"
-                    }`}
+                    className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 border border-white/20 text-white/80 transition-all"
                     aria-label="Tutup"
                   >
                     <X className="w-4 h-4" />

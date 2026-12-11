@@ -49,6 +49,6 @@ export function useLogout() {
         }
       } catch {}
     }
-    router.replace("/auth");
+    router.replace("/");
   };
 }

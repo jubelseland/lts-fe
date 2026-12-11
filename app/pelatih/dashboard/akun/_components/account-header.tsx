@@ -3,7 +3,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { ArrowLeft, BadgeCheck, Camera, Loader2, ShieldCheck } from "lucide-react";
 import { toPwaMediaUrl } from "@/lib/media/pwa-media";
-import styles from "@/app/siswa/dashboard/_components/dashboard-header.module.css";
 
 interface AccountHeaderProps {
   isStaff: boolean;
@@ -34,8 +33,10 @@ export function AccountHeader({
   }, [avatarSrc]);
 
   return (
-    <div className={`relative ${styles.headerBase} pt-[calc(var(--safe-top)+1rem)] px-5 pb-8 text-white overflow-hidden rounded-b-[28px] shadow-sm`}>
-      <div className={styles.subtlePattern} aria-hidden="true" />
+    <div className="relative bg-[#0D47A1] pt-[calc(var(--safe-top)+1rem)] px-5 pb-8 text-white overflow-hidden rounded-b-[32px] shadow-[0_8px_24px_rgba(13,71,161,0.18)]">
+      {/* Decorative Background Glowing Orbs */}
+      <div className="absolute -top-10 -right-10 w-44 h-44 bg-white/15 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -left-12 -bottom-12 w-40 h-40 bg-blue-600/15 rounded-full blur-xl pointer-events-none" />
 
       <div className="relative z-10 mb-5 flex items-center justify-between">
         <button
@@ -58,9 +59,9 @@ export function AccountHeader({
           onChange={onPhotoChange}
         />
 
-        {/* AVATAR PICTURE */}
+        {/* AVATAR PICTURE WITH HIGH-END GLOW & BADGE */}
         <div className="relative mb-3.5">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 aspect-square rounded-full bg-gradient-to-tr from-red-100 to-white p-1 shadow-[0_8px_25px_rgba(0,0,0,0.15)] flex items-center justify-center relative overflow-hidden">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 aspect-square rounded-full bg-gradient-to-tr from-sky-100 to-white p-1 shadow-[0_8px_25px_rgba(0,0,0,0.15)] flex items-center justify-center relative overflow-hidden">
             <div className="w-full h-full aspect-square rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
               {avatarSrc && !avatarError ? (
                 <img
@@ -70,7 +71,7 @@ export function AccountHeader({
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="w-full h-full bg-[linear-gradient(135deg,#D52B45,#A30D26)] flex items-center justify-center text-white font-black text-3xl select-none shadow-inner">
+                <div className="w-full h-full bg-gradient-to-tr from-sky-600 to-blue-600 flex items-center justify-center text-white font-black text-3xl select-none shadow-inner">
                   {userInitial}
                 </div>
               )}
@@ -82,7 +83,7 @@ export function AccountHeader({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploadingPhoto}
-            className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-[#C8102E] hover:bg-[#A30D26] active:scale-95 text-white flex items-center justify-center shadow-md border-2 border-white transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+            className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shadow-lg border-2 border-white transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             title="Ubah Foto Profil"
           >
             {isUploadingPhoto ? (
@@ -97,12 +98,12 @@ export function AccountHeader({
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight drop-shadow-sm">
             {fullName}
           </h1>
-          <BadgeCheck className="w-6 h-6 text-[#C8102E] drop-shadow-sm fill-white" />
+          <BadgeCheck className="w-6 h-6 text-sky-200 drop-shadow-sm fill-blue-600" />
         </div>
 
-        <span className="text-xs font-semibold text-red-100 tracking-wide mt-0.5 flex items-center space-x-1.5">
+        <span className="text-xs font-semibold text-sky-100 tracking-wide mt-0.5 flex items-center space-x-1.5">
           <span className="inline-flex items-center space-x-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-red-200" />
+            <ShieldCheck className="w-3.5 h-3.5 text-sky-200" />
             <span>{ssbName}</span>
           </span>
           <span>•</span>

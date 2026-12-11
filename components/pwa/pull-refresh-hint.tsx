@@ -16,7 +16,7 @@ function Bubble({ armed }: { armed: boolean }) {
   return (
     <motion.span
       aria-hidden="true"
-      className="size-2.5 shrink-0 rounded-full bg-[#C91D2E]"
+      className="size-2.5 shrink-0 rounded-full bg-[#0D47A1]"
       animate={{ scale: armed ? 1.12 : 1 }}
       transition={{ type: "spring", stiffness: 380, damping: 22 }}
     />
@@ -42,7 +42,7 @@ export function PullRefreshHint({
     <div className="flex flex-col items-center gap-2">
       <Bubble armed={armed} />
       <div
-        className="flex w-7 items-center justify-center overflow-hidden rounded-full bg-[#C91D2E] shadow-[0_8px_20px_rgba(201,29,46,0.35)]"
+        className="flex w-7 items-center justify-center overflow-hidden rounded-full bg-[#0D47A1] shadow-[0_8px_20px_rgba(13,71,161,0.35)]"
         style={{ height: columnHeight }}
       >
         <p className="m-0 origin-center -rotate-90 whitespace-nowrap text-[11px] font-bold tracking-wide text-white">

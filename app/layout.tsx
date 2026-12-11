@@ -33,13 +33,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Liga TopSkor",
-  description: "LTS Apps — aplikasi PWA resmi Liga TopSkor",
-  applicationName: "Liga TopSkor",
+  title: "Liga Top Skor",
+  description: "LTS Apps — aplikasi PWA resmi Liga Top Skor",
+  applicationName: "Liga Top Skor",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Liga TopSkor",
+    title: "LTS",
   },
   other: {
     "mobile-web-app-capable": "yes",
@@ -181,7 +181,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="min-h-full font-sans bg-slate-100 text-slate-800 flex justify-center selection:bg-red-100 selection:text-[#C91D2E]"
+        className="min-h-full font-sans bg-slate-100 text-slate-800 flex justify-center selection:bg-sky-200"
         suppressHydrationWarning
       >
         {/* Container pembungkus maksimal seukuran layar mobile APK agar tetap rapi saat dibuka di desktop maupun hp */}

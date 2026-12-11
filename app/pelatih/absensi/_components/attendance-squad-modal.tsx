@@ -45,7 +45,7 @@ export function AttendanceSquadModal({
           <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mt-3 shrink-0" />
           <div className="px-5 pt-3 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-rose-50 text-[#C91D2E] border border-rose-100 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#0D47A1] border border-blue-100 flex items-center justify-center shrink-0">
                 <Users className="w-5 h-5" />
               </div>
               <div>
@@ -74,7 +74,7 @@ export function AttendanceSquadModal({
                 onClick={() => onSelectKuFilter(ku)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center space-x-1 shrink-0 ${
                   kuFilter === ku
-                    ? "bg-[#C91D2E] text-white shadow-xs ring-2 ring-[#C91D2E]/20"
+                    ? "bg-[#0D47A1] text-white shadow-xs ring-2 ring-blue-500/20"
                     : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                 }`}
               >
@@ -99,7 +99,7 @@ export function AttendanceSquadModal({
                 placeholder="Cari tim, pelatih, atau kelompok usia..."
                 value={modalSearch}
                 onChange={(e) => onChangeModalSearch(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C91D2E]/20 focus:border-[#C91D2E]"
+                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
               {modalSearch && (
                 <button
@@ -130,13 +130,13 @@ export function AttendanceSquadModal({
                   }}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start space-x-3.5 relative ${
                     isSelected
-                      ? "bg-rose-50/70 border-[#C91D2E] shadow-sm ring-2 ring-[#C91D2E]/25"
-                      : "bg-white border-slate-200/80 hover:border-rose-300 hover:bg-slate-50/70"
+                      ? "bg-blue-50/70 border-blue-500 shadow-sm ring-2 ring-blue-500/25"
+                      : "bg-white border-slate-200/80 hover:border-blue-300 hover:bg-slate-50/70"
                   }`}
                 >
                   <div
                     className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 ${
-                      isSelected ? "bg-[#C91D2E] text-white" : badgeInfo.iconBg
+                      isSelected ? "bg-[#0D47A1] text-white" : badgeInfo.iconBg
                     }`}
                   >
                     <TeamIcon className="w-5 h-5" />
@@ -145,7 +145,7 @@ export function AttendanceSquadModal({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <div className="flex items-center space-x-2 min-w-0">
-                        <h4 className={`text-sm font-bold truncate ${isSelected ? "text-red-950" : "text-slate-800"}`}>
+                        <h4 className={`text-sm font-bold truncate ${isSelected ? "text-blue-950" : "text-slate-800"}`}>
                           {squad.ku !== "-" && !squad.teamName.toLowerCase().includes(squad.ku.toLowerCase())
                             ? `${squad.ku} - ${squad.teamName || squad.name}`
                             : squad.teamName || squad.name}
@@ -155,7 +155,7 @@ export function AttendanceSquadModal({
                         </span>
                       </div>
                       {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-[#C91D2E] text-white flex items-center justify-center flex-shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center flex-shrink-0">
                           <Check className="w-3 h-3 stroke-[3]" />
                         </div>
                       ) : (

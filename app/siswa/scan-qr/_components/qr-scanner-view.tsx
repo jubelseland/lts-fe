@@ -603,8 +603,8 @@ export function QrScannerView({ onSwitchToFace }: QrScannerViewProps) {
           <span className="font-bold text-sm tracking-wide text-white drop-shadow">
             Scan QR Presensi
           </span>
-          <span className="text-[11px] text-rose-200 font-medium">
-            Liga TopSkor
+          <span className="text-[11px] text-sky-300 font-medium">
+            Liga Top Skor
           </span>
         </div>
 
@@ -868,7 +868,7 @@ export function QrScannerView({ onSwitchToFace }: QrScannerViewProps) {
           </h3>
           <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">
             {permissionBlocked
-              ? "Ketuk Izinkan kamera. HP akan langsung minta izin. Kalau tidak muncul, nyalakan kamera di Pengaturan HP untuk Liga TopSkor, lalu ketuk lagi."
+              ? "Ketuk Izinkan kamera. HP akan langsung minta izin. Kalau tidak muncul, nyalakan kamera di Pengaturan HP untuk Liga Top Skor, lalu ketuk lagi."
               : "Ketuk Izinkan kamera. HP akan langsung minta izin — pilih Izinkan, kamera nyala."}
           </p>
 

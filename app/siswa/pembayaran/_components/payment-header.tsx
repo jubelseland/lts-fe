@@ -12,6 +12,7 @@ interface PaymentHeaderProps {
   pendingCount: number;
   historyCount: number;
   filterActive?: boolean;
+  qrisCheckoutActive?: boolean;
   onBack: () => void;
   onTabChange: (tab: PaymentTab) => void;
   onOpenFilter?: () => void;
@@ -23,6 +24,7 @@ export function PaymentHeader({
   pendingCount,
   historyCount,
   filterActive = false,
+  qrisCheckoutActive = false,
   onBack,
   onTabChange,
   onOpenFilter,
@@ -51,7 +53,7 @@ export function PaymentHeader({
         <div>
           <h1 className="text-lg font-bold text-slate-900">
             {view === "list" && t("student_spp_title_list")}
-            {view === "checkout" && t("student_spp_title_checkout")}
+            {view === "checkout" && (qrisCheckoutActive ? t("student_spp_title_qris") : t("student_spp_title_checkout"))}
             {view === "instruction" && t("student_spp_title_instruction")}
             {view === "success" && t("student_spp_title_success")}
           </h1>
@@ -63,7 +65,7 @@ export function PaymentHeader({
           <span className="h-[3px] flex-1 rounded-full bg-slate-900" />
           <span
             className={`h-[3px] flex-1 rounded-full ${
-              view === "instruction" || view === "success" ? "bg-slate-900" : "bg-slate-200"
+              qrisCheckoutActive || view === "instruction" || view === "success" ? "bg-slate-900" : "bg-slate-200"
             }`}
           />
           <span

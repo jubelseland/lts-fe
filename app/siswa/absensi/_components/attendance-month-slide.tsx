@@ -50,7 +50,7 @@ export function AttendanceMonthSlideView({
           const borderClass = isSelected
             ? "border-slate-900"
             : isToday
-              ? "border-dashed border-[#C91D2E] bg-rose-50/60 text-[#C91D2E]!"
+              ? "border-dashed border-sky-500 bg-sky-50/50 text-sky-600!"
               : "border-transparent";
 
           return (

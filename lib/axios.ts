@@ -29,8 +29,8 @@ axiosInstance.interceptors.response.use(
 
     if (status === 401 && !isAuthEndpoint && typeof window !== "undefined") {
       usePwaUserStore.getState().clearSession();
-      if (!window.location.pathname.includes("/auth")) {
-        window.location.replace("/auth");
+      if (window.location.pathname !== "/") {
+        window.location.replace("/");
       }
     }
 

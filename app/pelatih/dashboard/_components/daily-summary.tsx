@@ -30,10 +30,10 @@ export function DailySummary({
     <section>
       <h2 className="text-sm font-bold text-slate-800 mb-3 px-1">{t("coach_dash_stats")}</h2>
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-white rounded-[24px] p-4 border border-slate-200 shadow-sm relative overflow-hidden group hover:border-blue-300 transition-colors">
+        <div className="bg-white rounded-[24px] p-4 border border-slate-200 shadow-sm relative overflow-hidden group hover:border-brand-300 transition-colors">
           <div className="flex justify-between items-start mb-2">
-            <div className="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center">
-              <Users className="w-4 h-4 text-blue-600" />
+            <div className="w-9 h-9 rounded-full bg-brand-50 flex items-center justify-center">
+              <Users className="w-4 h-4 text-brand-600" />
             </div>
             <div className="flex items-center space-x-1 bg-emerald-50 px-2 py-1 rounded-full border border-emerald-100">
               <TrendingUp className="w-3 h-3 text-emerald-600" />
@@ -48,7 +48,7 @@ export function DailySummary({
             )}
             <p className="text-[11px] font-semibold text-slate-500 mt-1">{t("coach_dash_total_active")}</p>
           </div>
-          <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#C91D2E] to-transparent opacity-30" />
+          <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-brand-500 to-transparent opacity-30" />
         </div>
 
         <div className="bg-slate-900 rounded-[24px] p-4 text-white border border-slate-800 shadow-md relative overflow-hidden">

@@ -15,10 +15,52 @@ export const localizedTextSchema = z
   .nullable()
   .optional();
 
+const nullableText = z.string().nullable().optional();
+
 export const ssbProfileSchema = z
   .object({
     name: z.string().nullable().optional(),
     image: z.string().nullable().optional(),
+    academy: z
+      .object({
+        id: nullableText,
+        owner_name: nullableText,
+        founded_at: nullableText,
+        short_name: nullableText,
+        official_nickname: nullableText,
+        description: nullableText,
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    address: z
+      .object({
+        full: nullableText,
+        email: nullableText,
+        province: nullableText,
+        city: nullableText,
+        district: nullableText,
+        postal_code: nullableText,
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+  })
+  .passthrough();
+
+export const adminContactSchema = z
+  .object({
+    name: z.string().nullable().optional(),
+    number: z.union([z.string(), z.number()]).transform(String),
+  })
+  .passthrough();
+
+export const adminContactsResponseSchema = z
+  .object({
+    success: z.boolean().optional(),
+    message: z.string().optional(),
+    data: z.array(adminContactSchema).nullable().optional(),
+    meta: z.unknown().nullable().optional(),
   })
   .passthrough();
 
@@ -150,6 +192,7 @@ export const announcementListParamsSchema = z.object({
 });
 
 export type SsbProfile = z.infer<typeof ssbProfileSchema>;
+export type AdminContact = z.infer<typeof adminContactSchema>;
 export type SsbProfileResponse = z.infer<typeof ssbProfileResponseSchema>;
 export type HomeBanner = z.infer<typeof homeBannerSchema>;
 export type HomeBannerResponse = z.infer<typeof homeBannerResponseSchema>;

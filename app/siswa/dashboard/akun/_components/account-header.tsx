@@ -6,7 +6,6 @@ import { ArrowLeft, BadgeCheck, Loader2, Pencil, ShieldCheck, UserRound, UsersRo
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useTranslation } from "@/store/i18n-store";
 import { toPwaMediaUrl } from "@/lib/media/pwa-media";
-import styles from "@/app/siswa/dashboard/_components/dashboard-header.module.css";
 import type { StudentAccountView } from "../_utils/student-account-view";
 
 interface AccountHeaderProps {
@@ -40,8 +39,9 @@ export function AccountHeader({
   const canShowAvatar = Boolean(account.avatarSrc && !avatarError);
 
   return (
-    <header className={`relative overflow-hidden rounded-b-[28px] ${styles.headerBase} px-5 pb-8 pt-[calc(var(--safe-top)+1rem)] text-white shadow-sm`}>
-      <div className={styles.subtlePattern} aria-hidden="true" />
+    <header className="relative overflow-hidden rounded-b-[32px] bg-[#0D47A1] px-5 pb-8 pt-[calc(var(--safe-top)+1rem)] text-white shadow-[0_8px_24px_rgba(13,71,161,0.18)]">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-blue-600/15 blur-xl" />
 
       <div className="relative z-10 mb-5 flex items-center justify-between">
         <button
@@ -52,7 +52,7 @@ export function AccountHeader({
         >
           <ArrowLeft className="size-4.5" aria-hidden="true" />
         </button>
-        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-100/90">
+        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-100/90">
           {t("profile_student_account")}
         </span>
         <span className="size-10" aria-hidden="true" />
@@ -71,8 +71,8 @@ export function AccountHeader({
               if (file) void onPhotoSelected(file);
             }}
           />
-          <div className="size-24 rounded-full bg-gradient-to-tr from-red-100 to-white p-1 shadow-[0_8px_25px_rgba(0,0,0,0.15)] sm:size-28">
-            <div className="relative size-full overflow-hidden rounded-full bg-[linear-gradient(135deg,#D52B45,#A30D26)] flex items-center justify-center text-white font-black text-2xl select-none">
+          <div className="size-24 rounded-full bg-gradient-to-tr from-sky-100 to-white p-1 shadow-[0_8px_25px_rgba(0,0,0,0.15)] sm:size-28">
+            <div className="relative size-full overflow-hidden rounded-full bg-gradient-to-tr from-sky-600 to-blue-700 flex items-center justify-center text-white font-black text-2xl select-none">
               {canShowAvatar ? (
                 <Image
                   fill
@@ -92,7 +92,7 @@ export function AccountHeader({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploadingPhoto}
-            className="absolute bottom-1 right-1 flex size-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#C8102E] text-white shadow-md transition-all hover:bg-[#A30D26] active:scale-95 disabled:cursor-wait disabled:opacity-60"
+            className="absolute bottom-1 right-1 flex size-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 active:scale-95 disabled:cursor-wait disabled:opacity-60"
             title="Ubah foto profil"
             aria-label="Ubah foto profil"
           >
@@ -102,10 +102,10 @@ export function AccountHeader({
 
         <div className="flex items-center gap-1.5">
           <h1 className="text-xl font-bold tracking-tight drop-shadow-sm sm:text-2xl">{account.fullName}</h1>
-          <BadgeCheck className="size-6 fill-white text-[#C8102E] drop-shadow-sm" aria-hidden="true" />
+          <BadgeCheck className="size-6 fill-blue-600 text-sky-200 drop-shadow-sm" aria-hidden="true" />
         </div>
-        <p className="mt-0.5 mb-5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-red-100">
-          <ShieldCheck className="size-3.5 text-red-200" aria-hidden="true" />
+        <p className="mt-0.5 mb-5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-sky-100">
+          <ShieldCheck className="size-3.5 text-sky-200" aria-hidden="true" />
           <span>{account.ssbName}</span>
           <span aria-hidden="true">•</span>
           <span className="rounded border border-sky-400/30 bg-sky-900/40 px-2 py-0.5 text-[10px] text-yellow-300">
@@ -119,10 +119,10 @@ export function AccountHeader({
             onValueChange={onTabChange}
             aria-label={t("profile_student_account")}
             className="max-w-sm"
-            trackClassName="border border-white/20 bg-black/15 shadow-inner backdrop-blur-md"
-            indicatorClassName="bg-white shadow-sm"
-            activeItemClassName="text-[#A30D26] font-bold"
-            inactiveItemClassName="text-white/85 hover:bg-white/10 hover:text-white"
+            trackClassName="border border-white/20 bg-sky-950/25 shadow-inner backdrop-blur-md"
+            indicatorClassName="bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.06)]"
+            activeItemClassName="text-sky-600"
+            inactiveItemClassName="text-sky-100 hover:bg-white/10 hover:text-white"
             items={[
               { value: "pribadi", label: t("profile_tab_personal"), icon: UserRound },
               { value: "orangTua", label: t("profile_tab_parents"), icon: UsersRound },

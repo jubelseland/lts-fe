@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MobileDock } from "@/components/layouts/mobile-dock";
 import { getSwipeX, useSwipeTabs } from "@/lib/hooks/use-swipe-tabs";
 import { usePaymentUiStore } from "@/store/payment-ui-store";
+import { usePwaUserStore } from "@/store/pwa-user-store";
 import { BillsFilterSheet } from "./_components/bills-filter-sheet";
 import { CheckoutView } from "./_components/checkout-view";
 import { HistoryPaymentsPanel } from "./_components/history-payments-panel";
@@ -29,15 +30,43 @@ import {
   type PaymentTab,
 } from "./_utils";
 
+/** Deep link notifikasi: /siswa/pembayaran?bill=<id> membuka tagihan tersebut. */
+function BillDeepLink({ onOpen }: { onOpen: (billId: string) => void }) {
+  const router = useRouter();
+  const billId = useSearchParams().get("bill");
+  const isAuthenticated = usePwaUserStore((state) => state.isAuthenticated);
+
+  useEffect(() => {
+    if (!billId || !isAuthenticated) return;
+    router.replace("/siswa/pembayaran", { scroll: false });
+    onOpen(billId);
+  }, [billId, isAuthenticated, onOpen, router]);
+
+  return null;
+}
+
 export default function StudentPaymentPage() {
   const router = useRouter();
   const {
+    t,
     view,
     activeTab,
     setTab,
     selectedBill,
+    qrisCheckoutActive,
+    showQrisCheckout,
+    hideQrisCheckout,
+    hasSelectedBillId,
+    isSelectedBillLoading,
+    isSelectedBillError,
+    retrySelectedBill,
+    isStatusReady,
+    isStatusError,
     selectedChannel,
-    paymentMethods,
+    checkoutMethods,
+    pendingProof,
+    rejectedProof,
+    settledProof,
     setChannel,
     pendingBills,
     historyItems,
@@ -50,13 +79,13 @@ export default function StudentPaymentPage() {
     isSubmitting,
     isCheckingStatus,
     startPay,
-    submitPayment,
+    openBill,
+    payWithVirtualAccount,
+    showSubmittedProof,
     refreshSelectedBill,
     openHistoryReceipt,
     backFromFlow,
     resetFlow,
-    skipCheckout,
-    selectedAttempt,
   } = useStudentPaymentPage();
   const receiptBillId = usePaymentUiStore((state) => state.receiptBillId);
   const closeReceipt = usePaymentUiStore((state) => state.closeReceipt);
@@ -133,7 +162,12 @@ export default function StudentPaymentPage() {
   }, [view, visibleBills.length, visibleHistory.length, isListLoading, isHistoryLoading]);
 
   const handleBackClick = () => {
-    if (view === "instruction" && skipCheckout && pendingBills.length <= 1) {
+    if (view === "checkout" && qrisCheckoutActive) {
+      hideQrisCheckout();
+      return;
+    }
+    // Dengan satu tagihan, daftar langsung kembali ke halaman status ini.
+    if (view === "instruction" && pendingBills.length <= 1) {
       resetFlow();
       router.push("/siswa/dashboard");
       return;
@@ -169,6 +203,7 @@ export default function StudentPaymentPage() {
         pendingCount={pendingBills.length}
         historyCount={historyItems.length}
         filterActive={filterActive}
+        qrisCheckoutActive={qrisCheckoutActive}
         onBack={handleBackClick}
         onTabChange={setTab}
         onOpenFilter={() => setFilterOpen(true)}
@@ -234,22 +269,62 @@ export default function StudentPaymentPage() {
           </div>
         )}
 
+        {view !== "list" && (!selectedBill || (view === "instruction" && !isStatusReady)) && (
+          <section
+            role="status"
+            className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+          >
+            <p className="font-semibold text-slate-800">
+              {isSelectedBillError || isStatusError
+                ? t("student_spp_load_error")
+                : t("student_spp_loading")}
+            </p>
+            <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+              {hasSelectedBillId && (isSelectedBillError || isStatusError) && (
+                <button
+                  type="button"
+                  onClick={retrySelectedBill}
+                  className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white"
+                >
+                  {t("student_spp_retry")}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  resetFlow();
+                  setTab("tagihan");
+                }}
+                className="rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-700"
+              >
+                {t("student_spp_back_to_bills")}
+              </button>
+            </div>
+          </section>
+        )}
+
         {view === "checkout" && selectedBill && (
           <CheckoutView
             bill={selectedBill}
-            methods={paymentMethods}
+            methods={checkoutMethods}
             selectedChannel={selectedChannel}
             isSubmitting={isSubmitting}
+            qrisCheckoutActive={qrisCheckoutActive}
+            rejectedProof={rejectedProof}
             onSelectChannel={setChannel}
-            onSubmit={() => void submitPayment()}
+            onContinueQris={showQrisCheckout}
+            onBackToMethods={hideQrisCheckout}
+            onPayVirtualAccount={() => void payWithVirtualAccount()}
+            onQrisSubmitted={showSubmittedProof}
+            onBillChanged={openBill}
           />
         )}
 
-        {view === "instruction" && selectedBill && (
+        {view === "instruction" && selectedBill && isStatusReady && (
           <InstructionView
+            key={selectedBill.id}
             bill={selectedBill}
-            attempt={selectedAttempt}
-            selectedChannel={selectedChannel}
+            proof={pendingProof}
             isCheckingStatus={isCheckingStatus}
             onCheckStatus={() => void refreshSelectedBill()}
           />
@@ -258,8 +333,8 @@ export default function StudentPaymentPage() {
         {view === "success" && selectedBill && (
           <SuccessView
             bill={selectedBill}
-            attempt={selectedAttempt}
             selectedChannel={selectedChannel}
+            proof={settledProof}
             onHome={() => {
               resetFlow();
               router.push("/siswa/dashboard");
@@ -268,6 +343,8 @@ export default function StudentPaymentPage() {
         )}
       </div>
 
+      {/* Dock dirender sebelum sheet supaya sheet (z-index sama) menutupinya. */}
+      {view !== "success" ? <MobileDock /> : null}
       <BillsFilterSheet
         open={filterOpen}
         tab={activeTab}
@@ -281,7 +358,9 @@ export default function StudentPaymentPage() {
         open={Boolean(receiptBillId)}
         onClose={closeReceipt}
       />
-      {view !== "success" ? <MobileDock /> : null}
+      <Suspense fallback={null}>
+        <BillDeepLink onOpen={openBill} />
+      </Suspense>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   BookOpen,
   FolderX,
+  BarChart3,
 } from "lucide-react";
 import { toast } from "sonner";
 import { KelasCard, ClassGroup, CoachStaff } from "@/components/cards/KelasCard";
@@ -240,7 +241,7 @@ export default function TeacherClassesPage() {
           current.push({
             role: "Pelatih",
             name: coachName,
-            icon: "🛡️",
+            icon: "coach",
           });
           map.set(sqId, current);
         }
@@ -322,7 +323,7 @@ export default function TeacherClassesPage() {
             staffs.push({
               role: c.pivot?.role || c.role || "Pelatih",
               name,
-              icon: "🛡️",
+              icon: "coach",
             });
           }
         });
@@ -336,7 +337,7 @@ export default function TeacherClassesPage() {
             staffs.push({
               role: s.role || "Staf Pelatih",
               name,
-              icon: "🛡️",
+              icon: "coach",
             });
           }
         });
@@ -351,7 +352,7 @@ export default function TeacherClassesPage() {
         staffs.push({
           role: "Pelatih Kepala",
           name: directSquadCoach,
-          icon: "🛡️",
+          icon: "coach",
         });
       }
 
@@ -370,7 +371,7 @@ export default function TeacherClassesPage() {
         staffs.push({
           role: "Asisten Pelatih",
           name: asstCoach,
-          icon: "🤝",
+          icon: "official",
         });
       }
 
@@ -386,7 +387,7 @@ export default function TeacherClassesPage() {
           staffs.push({
             role: "Pelatih",
             name: mappedName,
-            icon: "🛡️",
+            icon: "coach",
           });
         }
       }
@@ -406,7 +407,7 @@ export default function TeacherClassesPage() {
         staffs.push({
           role: "Pelatih",
           name: "Belum ditentukan",
-          icon: "🛡️",
+          icon: "coach",
         });
       }
 
@@ -415,7 +416,7 @@ export default function TeacherClassesPage() {
         title,
         ageRange:
           squad.description ||
-          (ageName ? `Kelompok Usia ${ageName}` : "Pembinaan Liga TopSkor"),
+          (ageName ? `Kelompok Usia ${ageName}` : "Pembinaan Liga Top Skor"),
         totalStudents,
         schedule: squad.schedule || squad.training_days || "Sesuai Jadwal Latihan",
         staffs,
@@ -490,7 +491,7 @@ export default function TeacherClassesPage() {
         {/* BANNER SINGKAT PENGENALAN AKADEMI */}
         <div className="bg-white border border-slate-100 p-4 rounded-2xl flex items-start space-x-3 shadow-sm">
           <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 font-bold text-lg border border-blue-100">
-            📊
+            <BarChart3 className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="text-xs leading-relaxed text-slate-600">
             <span className="font-bold block text-sm text-slate-800">

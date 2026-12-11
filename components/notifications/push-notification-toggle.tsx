@@ -12,10 +12,10 @@ import { toast } from "sonner";
 function subscribe(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);
-  window.addEventListener("bbfc-push-status-change", callback);
+  window.addEventListener("lts-push-status-change", callback);
   return () => {
     window.removeEventListener("storage", callback);
-    window.removeEventListener("bbfc-push-status-change", callback);
+    window.removeEventListener("lts-push-status-change", callback);
   };
 }
 
@@ -58,11 +58,11 @@ export function PushNotificationToggle() {
     try {
       if (hasToken) {
         await pushTokenService.unregister();
-        window.dispatchEvent(new Event("bbfc-push-status-change"));
+        window.dispatchEvent(new Event("lts-push-status-change"));
         toast.info("Notifikasi dinonaktifkan di perangkat ini.");
       } else {
         const token = await requestNotificationPermission();
-        window.dispatchEvent(new Event("bbfc-push-status-change"));
+        window.dispatchEvent(new Event("lts-push-status-change"));
         if (token) {
           toast.success("Notifikasi berhasil diaktifkan!");
         } else {

@@ -18,7 +18,7 @@ export const commonDict = {
     announcement_copied: "Tautan pengumuman disalin!",
     announcement_share_instagram_ready: "Teks disalin. Tempel di Instagram.",
     announcement_share_failed: "Gagal membagikan. Coba salin tautannya.",
-    announcement_share_lead: "Pengumuman Liga TopSkor",
+    announcement_share_lead: "Pengumuman Liga Top Skor",
     announcement_published: "Diterbitkan",
 
     class_routine: "Rutin",
@@ -92,7 +92,7 @@ export const commonDict = {
     announcement_copied: "Announcement link copied!",
     announcement_share_instagram_ready: "Text copied. Paste it in Instagram.",
     announcement_share_failed: "Could not share. Try copying the link.",
-    announcement_share_lead: "Liga TopSkor announcement",
+    announcement_share_lead: "Liga Top Skor announcement",
     announcement_published: "Published",
 
     class_routine: "Routine",

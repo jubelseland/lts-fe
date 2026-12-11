@@ -157,7 +157,7 @@ function CoachInjuryCard({ report }: { report: InjuryReport }) {
               type="button"
               onClick={handleApprove}
               disabled={approveInjury.isPending || rejectInjury.isPending}
-              className="w-full rounded-xl h-11 text-xs font-bold bg-[#C91D2E] hover:bg-[#b01826] text-white shadow-sm flex items-center justify-center gap-1.5"
+              className="w-full rounded-xl h-11 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center justify-center gap-1.5"
             >
               {approveInjury.isPending ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -237,7 +237,7 @@ export default function CoachInjuryPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 text-slate-800 pb-28 select-none font-sans">
-      <div className="relative bg-[#C91D2E] px-5 pt-[calc(var(--safe-top)+1rem)] pb-16 overflow-hidden shadow-md">
+      <div className="relative bg-[#0D47A1] px-5 pt-[calc(var(--safe-top)+1rem)] pb-16 overflow-hidden shadow-md">
         <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
         <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center space-x-3.5">
@@ -250,7 +250,7 @@ export default function CoachInjuryPage() {
             </button>
             <div>
               <h1 className="text-xl font-bold text-white tracking-tight">{t("coach_injury_title")}</h1>
-              <p className="text-[11px] text-red-100 font-medium">{t("coach_injury_desc")}</p>
+              <p className="text-[11px] text-blue-200 font-medium">{t("coach_injury_desc")}</p>
             </div>
           </div>
 
@@ -302,7 +302,7 @@ export default function CoachInjuryPage() {
                 onClick={() => handleTabChange(tab)}
                 className={`relative flex-1 py-2 rounded-xl text-[11px] font-bold transition-colors duration-200 cursor-pointer z-10 text-center ${
                   isActive
-                    ? "text-[#C91D2E]"
+                    ? "text-blue-700"
                     : "text-slate-500 hover:text-slate-700"
                 }`}
               >

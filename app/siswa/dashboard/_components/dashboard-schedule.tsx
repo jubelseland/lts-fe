@@ -23,13 +23,13 @@ export function DashboardSchedule({ sessions, coachNamesById, onOpenSchedule }: 
   return (
     <div className="px-5 mb-10">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-bold text-[#27272A]">
+        <h3 className="text-base font-bold text-slate-800">
           {t("dash_today_schedule")}
         </h3>
         <button
           type="button"
           onClick={onOpenSchedule}
-          className="text-xs font-semibold text-[#C8102E] hover:text-[#A30D26] transition-colors cursor-pointer"
+          className="text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors cursor-pointer"
         >
           {t("dash_see_all")}
         </button>
@@ -47,27 +47,27 @@ export function DashboardSchedule({ sessions, coachNamesById, onOpenSchedule }: 
                 type="button"
                 key={String(session.id || `session-${index}`)}
                 onClick={onOpenSchedule}
-                className="w-full bg-white border border-[#E4E4E7] p-3.5 sm:p-4 rounded-[20px] flex items-center gap-3.5 sm:gap-4 shadow-[0_4px_16px_rgba(24,24,27,0.04)] hover:border-[#F8D2D7] transition-colors cursor-pointer group text-left"
+                className="w-full bg-white border border-slate-100 p-4 rounded-2xl flex items-center gap-4 shadow-sm hover:border-brand-200 transition-colors cursor-pointer group text-left"
               >
-                <div className="bg-[#FCE7EA] text-[#C8102E] w-13 sm:w-14 flex flex-col items-center justify-center py-2 sm:py-2.5 rounded-xl border border-[#F8D2D7] flex-shrink-0 group-hover:bg-[#FAD6DC] transition-colors">
-                  <span className="text-sm font-bold leading-none text-[#C8102E]">
+                <div className="bg-brand-50 text-brand-700 w-14 flex flex-col items-center justify-center py-2.5 rounded-xl border border-brand-100 flex-shrink-0 group-hover:bg-brand-100 transition-colors">
+                  <span className="text-sm font-bold leading-none">
                     {time.split(" - ")[0]}
                   </span>
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-[#A30D26] mt-1">
+                  <span className="text-[9px] font-semibold uppercase tracking-wide mt-1">
                     WIB
                   </span>
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="text-sm font-bold text-[#27272A] truncate mb-1 group-hover:text-[#C8102E] transition-colors">
+                  <span className="text-sm font-bold text-slate-800 truncate mb-1 group-hover:text-brand-700 transition-colors">
                     {resolveStudentSessionTitle(session)}
                   </span>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[11px] text-[#71717A] font-medium flex items-center gap-1.5 truncate">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] flex-shrink-0" />
+                    <span className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 truncate">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
                       {coach === "-" ? "Pelatih belum ditentukan" : coach}
                     </span>
-                    <span className="text-[10px] text-[#71717A] flex items-center gap-1.5 truncate">
-                      <MapPin className="w-3 h-3 text-[#A1A1AA] flex-shrink-0" />
+                    <span className="text-[10px] text-slate-400 flex items-center gap-1.5 truncate">
+                      <MapPin className="w-3 h-3 text-slate-300 flex-shrink-0" />
                       {location}
                     </span>
                   </div>
@@ -76,7 +76,7 @@ export function DashboardSchedule({ sessions, coachNamesById, onOpenSchedule }: 
             );
           })
         ) : (
-          <div className="rounded-[20px] border border-dashed border-[#E4E4E7] bg-white px-4 py-6 text-center text-xs text-[#71717A] shadow-[0_4px_16px_rgba(24,24,27,0.04)]">
+          <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-400">
             Belum ada jadwal latihan.
           </div>
         )}

@@ -62,37 +62,35 @@ export function DashboardSummary({
       className="relative z-20 -mt-10 mb-5 px-5"
       aria-label="Ringkasan siswa"
     >
-      <div className="w-full rounded-[20px] border border-[#E4E4E7] bg-white px-4 py-3.5 shadow-[0_4px_16px_rgba(24,24,27,0.04)]">
-        <div className="grid grid-cols-2 divide-x divide-[#E4E4E7]">
+      <div className="w-full rounded-[20px] border border-slate-100 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
+        <div className="grid grid-cols-2 divide-x divide-slate-100">
           <button
             type="button"
             onClick={onOpenAttendance}
-            className="group min-w-0 pr-3.5 text-left transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8102E]/30 focus-visible:ring-inset"
+            className="min-w-0 pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 focus-visible:ring-inset"
           >
-            <span className="block truncate text-[11px] font-medium leading-tight text-[#71717A] group-hover:text-[#27272A] transition-colors">
+            <span className="block truncate text-[11px] font-medium leading-tight text-slate-500">
               {t("dash_attendance")}
             </span>
 
-            <span className="mt-1.5 flex items-center gap-2 text-[#27272A]">
-              <div className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-[#FCE7EA] text-[#C8102E]">
-                <Award
-                  className="size-4.5"
-                  strokeWidth={2.2}
-                  aria-hidden="true"
-                />
-              </div>
-              <span className="whitespace-nowrap text-[clamp(1.5rem,6.5vw,1.9rem)] font-bold leading-none tracking-[-0.05em] tabular-nums">
+            <span className="mt-1.5 flex items-center gap-2 text-slate-800">
+              <Award
+                className="size-5 shrink-0 text-brand-600"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <span className="whitespace-nowrap text-[clamp(1.65rem,7vw,2.1rem)] font-bold leading-none tracking-[-0.06em] tabular-nums">
                 {attendanceLabel}
               </span>
             </span>
 
             <span className="mt-3 flex items-center gap-2">
-              <span className="relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#F4F4F5]">
+              <span className="relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100">
                 <progress
                   value={attendanceProgress}
                   max={100}
                   aria-label={`${t("dash_attendance")} ${attendanceLabel}`}
-                  className="block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-[#F4F4F5] [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-[#16A34A] [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#16A34A]"
+                  className="block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-slate-100 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-emerald-500 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-slate-100 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-emerald-500"
                 />
                 {hasAttendanceValue && attendanceProgress > 0 && (
                   <span
@@ -101,7 +99,7 @@ export function DashboardSummary({
                   />
                 )}
               </span>
-              <span className="shrink-0 text-[10px] font-semibold text-[#16A34A]">
+              <span className="shrink-0 text-[9px] font-semibold text-emerald-600">
                 Bulan ini
               </span>
             </span>
@@ -110,27 +108,25 @@ export function DashboardSummary({
           <button
             type="button"
             onClick={onOpenPayments}
-            className="group min-w-0 pl-3.5 text-left transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8102E]/30 focus-visible:ring-inset"
+            className="min-w-0 pl-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 focus-visible:ring-inset"
           >
-            <span className="block truncate text-[11px] font-medium leading-tight text-[#71717A] group-hover:text-[#27272A] transition-colors">
+            <span className="block truncate text-[11px] font-medium leading-tight text-slate-500">
               {t("dash_spp_arrears")}
             </span>
 
-            <span className="mt-1.5 flex items-center gap-2 text-[#27272A]">
-              <div className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-[#FCE7EA] text-[#C8102E]">
-                <Calendar
-                  className="size-4.5"
-                  strokeWidth={2.2}
-                  aria-hidden="true"
-                />
-              </div>
-              <span className="whitespace-nowrap text-[clamp(1.2rem,5vw,1.6rem)] font-bold leading-none tracking-[-0.05em] tabular-nums">
+            <span className="mt-1.5 flex items-center gap-2 text-slate-800">
+              <Calendar
+                className="size-5 shrink-0 text-brand-600"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <span className="whitespace-nowrap text-[clamp(1.25rem,5.5vw,1.7rem)] font-bold leading-none tracking-[-0.06em] tabular-nums">
                 {paymentLabel}
               </span>
             </span>
 
             <span
-              className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-[#D97706]"
+              className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-amber-600"
               aria-label={
                 activeBills === null
                   ? "Data tagihan belum tersedia"
@@ -138,7 +134,7 @@ export function DashboardSummary({
               }
             >
               <span
-                className="size-1.5 shrink-0 rounded-full bg-[#D97706]"
+                className="size-1.5 shrink-0 rounded-full bg-amber-500"
                 aria-hidden="true"
               />
               <span className="truncate">

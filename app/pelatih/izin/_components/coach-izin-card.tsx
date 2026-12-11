@@ -67,7 +67,7 @@ export function CoachIzinCard({
               {req.name ? req.name.charAt(0).toUpperCase() : "S"}
             </div>
           ) : (
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-50 to-rose-100/70 text-[#C91D2E] border border-rose-100 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/70 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 shadow-2xs">
               <Briefcase className="w-5 h-5" />
             </div>
           )}
@@ -190,7 +190,7 @@ export function CoachIzinCard({
               e.stopPropagation();
               onApprove(req.id, req.name);
             }}
-            className="flex-1 bg-[#C91D2E] hover:bg-[#b01826] text-white text-xs font-bold py-2.5 rounded-xl transition-all shadow-sm shadow-[#C91D2E]/20 cursor-pointer active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-1.5"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all shadow-sm shadow-blue-600/20 cursor-pointer active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-1.5"
           >
             {isBusy ? (
               <Loader2 className="w-4 h-4 animate-spin" />

@@ -537,7 +537,7 @@ export function SchedulePreview({
                 <span
                   className={`w-2 h-2 rounded-full mt-2.5 transition-all shrink-0 ${
                     item.dayStatus === "material"
-                      ? "bg-[#2563EB]"
+                      ? "bg-[#2B3990]"
                       : item.dayStatus === "opened"
                       ? "bg-[#F59E0B]"
                       : item.dayStatus === "completed"
@@ -558,7 +558,7 @@ export function SchedulePreview({
         <div className="border-t border-slate-100 pt-3.5 mt-2">
           <div className="flex items-center justify-center flex-wrap gap-x-4 sm:gap-x-5 gap-y-2 text-xs font-medium text-slate-600">
             <div className="flex items-center space-x-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#2B3990] shrink-0" />
               <span>Terjadwal</span>
             </div>
             <div className="flex items-center space-x-1.5">
@@ -592,16 +592,16 @@ export function SchedulePreview({
           <button
             type="button"
             onClick={() => setSelectedDay(null)}
-            className="inline-flex items-center space-x-1 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-sky-200/70 transition-colors cursor-pointer flex-shrink-0"
+            className="inline-flex items-center space-x-1 bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-brand-200/70 transition-colors cursor-pointer flex-shrink-0"
           >
             <span>Semua Jadwal</span>
-            <X className="w-3 h-3 text-sky-500 ml-0.5" />
+            <X className="w-3 h-3 text-brand-500 ml-0.5" />
           </button>
         ) : (
           <button
             type="button"
             onClick={onOpenSchedule}
-            className="text-xs font-semibold text-sky-600 hover:text-sky-700 transition-colors cursor-pointer"
+            className="text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors cursor-pointer"
           >
             Semua Jadwal
           </button>
@@ -728,7 +728,7 @@ export function SchedulePreview({
                           ? "bg-amber-500 ring-2 ring-amber-200 animate-pulse"
                           : status === "completed"
                           ? "bg-emerald-500 ring-2 ring-emerald-200"
-                          : "bg-sky-500 ring-2 ring-sky-200"
+                          : "bg-brand-500 ring-2 ring-brand-200"
                       }`}
                     />
                     <span className="text-sm font-semibold text-slate-800">
@@ -743,7 +743,7 @@ export function SchedulePreview({
                         ? "bg-amber-50 text-amber-700 border-amber-200"
                         : status === "completed"
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        : "bg-sky-50 text-sky-700 border-sky-200"
+                        : "bg-brand-50 text-brand-700 border-brand-200"
                     }`}
                   >
                     {statusText}
@@ -753,7 +753,7 @@ export function SchedulePreview({
                 {/* Details list */}
                 <div className="space-y-2 text-xs text-slate-600 font-medium">
                   <div className="flex items-center">
-                    <Clock className="w-4 h-4 text-sky-500 mr-2 flex-shrink-0" />
+                    <Clock className="w-4 h-4 text-brand-500 mr-2 flex-shrink-0" />
                     <span>{timeStr}</span>
                   </div>
 
@@ -773,16 +773,16 @@ export function SchedulePreview({
                   <button
                     type="button"
                     onClick={() => onOpenMaterial(schedule)}
-                    className="flex items-center w-full text-left text-slate-700 font-semibold pt-1 rounded-xl hover:bg-sky-50/80 active:scale-[0.99] transition-all cursor-pointer -mx-1 px-1 py-1 group"
+                    className="flex items-center w-full text-left text-slate-700 font-semibold pt-1 rounded-xl hover:bg-brand-50/80 active:scale-[0.99] transition-all cursor-pointer -mx-1 px-1 py-1 group"
                   >
-                    <BookOpen className="w-4 h-4 text-sky-500 mr-2 flex-shrink-0" />
+                    <BookOpen className="w-4 h-4 text-brand-500 mr-2 flex-shrink-0" />
                     <span className="flex-1 min-w-0 truncate">
                       Materi:{" "}
-                      <strong className="text-sky-700 underline decoration-sky-300 underline-offset-2">
+                      <strong className="text-brand-700 underline decoration-brand-300 underline-offset-2">
                         {materiStr}
                       </strong>
                     </span>
-                    <ChevronRight className="w-4 h-4 text-sky-500 flex-shrink-0 ml-1 group-hover:translate-x-0.5 transition-transform" />
+                    <ChevronRight className="w-4 h-4 text-brand-500 flex-shrink-0 ml-1 group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 </div>
 

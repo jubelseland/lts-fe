@@ -215,6 +215,13 @@
   z-index: 4;
 }
 
+.qrisLogo {
+  display: block;
+  width: min(144px, 100%);
+  height: auto;
+  object-fit: contain;
+}
+
 .codeLabel {
   display: block;
   font-size: 0.62rem;
@@ -270,6 +277,37 @@
   color: rgb(255 255 255 / 72%);
 }
 
+.proofHead {
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 12px;
+}
+
+.proofRows {
+  display: grid;
+  gap: 8px;
+  margin: 0 16px;
+  padding: 12px 0 14px;
+  border-top: 1px solid #e8edf4;
+  color: #64748b;
+  font-size: 0.76rem;
+}
+
+.proofRows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.proofRows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #172033;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .sheet {
   overflow: hidden;
   padding: 8px;
@@ -278,30 +316,37 @@
   box-shadow: 0 12px 40px rgb(15 23 42 / 5%);
 }
 
-.qr {
-  padding: 18px 16px 16px;
-  text-align: center;
+.qrisPending {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 16px 8px;
+  padding: 15px 0 8px;
+  border-top: 1px solid #e8edf4;
+  color: #334155;
 }
 
-.qrFrame {
-  display: inline-flex;
-  padding: 12px;
-  border-radius: 20px;
-  background: #f8fafc;
+.qrisPendingIcon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eff4ff;
+  color: #2147ad;
 }
 
-.qr img,
-.qr svg {
-  display: block;
-  width: 168px;
-  height: 168px;
+.qrisPendingIcon svg {
+  width: 20px;
+  height: 20px;
 }
 
-.qrHint {
-  margin: 12px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: #64748b;
+.qrisPending p {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .cta {

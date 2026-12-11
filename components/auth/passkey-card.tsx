@@ -119,7 +119,7 @@ export function PasskeyCard() {
             type="button"
             onClick={() => void enroll()}
             disabled={register.isPending || supported !== true}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#C91D2E] hover:bg-[#b01826] px-4 py-3.5 text-sm font-extrabold text-white shadow-xs transition-all active:scale-[0.98] disabled:opacity-70"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0D47A1] px-4 py-3.5 text-sm font-extrabold text-white shadow-xs transition-transform active:scale-[0.98] disabled:opacity-70"
           >
             {register.isPending ? (
               <LoaderCircle className="size-4 animate-spin" />

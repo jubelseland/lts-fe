@@ -6,7 +6,6 @@ import { CheckCheck } from "lucide-react";
 import {
   formatIdr,
   formatPaymentDateTime,
-  getAttemptMethodCode,
   getBillTitle,
   getPaymentAmount,
   getPaymentChannelLabel,
@@ -15,7 +14,7 @@ import {
 import type {
   StudentBill,
   StudentBillDetail,
-  StudentPaymentAttempt,
+  StudentPaymentProof,
 } from "@/lib/api/payments/payments.schemas";
 import { useTranslation } from "@/store/i18n-store";
 import { useCountUp } from "../_utils/use-count-up";
@@ -23,8 +22,9 @@ import styles from "./success-view.module.css";
 
 interface SuccessViewProps {
   bill: StudentBill;
-  attempt: StudentPaymentAttempt | null;
   selectedChannel?: string;
+  /** Bukti QRIS yang baru disetujui; kosong untuk pembayaran VA. */
+  proof: StudentPaymentProof | null;
   onHome: () => void;
 }
 
@@ -82,28 +82,24 @@ function getBillPayments(bill: StudentBill) {
     : [];
 }
 
-function settledAmount(bill: StudentBill, attempt: StudentPaymentAttempt | null) {
+function settledAmount(bill: StudentBill) {
   const latest = getBillPayments(bill)[0];
   const candidates = [
     getPaymentAmount(latest),
     bill.total_paid,
-    attempt?.amount,
     bill.amount_due,
     bill.original_amount,
   ];
   return candidates.find((value) => typeof value === "number" && value > 0) ?? 0;
 }
 
-export function SuccessView({ bill, attempt, selectedChannel, onHome }: SuccessViewProps) {
+export function SuccessView({ bill, selectedChannel, proof, onHome }: SuccessViewProps) {
   const { t, lang } = useTranslation();
-  const amount = settledAmount(bill, attempt);
+  const amount = proof ? proof.total_amount : settledAmount(bill);
   const animatedAmount = useCountUp(amount, undefined, `success-${bill.id}`);
   const latest = getBillPayments(bill)[0];
   const method =
-    getAttemptMethodCode(attempt) ||
-    selectedChannel ||
-    latest?.channel ||
-    latest?.method;
+    latest?.payment_method?.code || latest?.channel || latest?.method || selectedChannel;
   const paidAt =
     formatPaymentDateTime(getPaymentPaidAt(latest), lang) ||
     formatPaymentDateTime(bill.issued_at, lang) ||
@@ -169,6 +165,18 @@ export function SuccessView({ bill, attempt, selectedChannel, onHome }: SuccessV
           <span className={styles.label}>{t("student_spp_nota_date")}</span>
           <span className={styles.value}>{paidAt}</span>
         </div>
+        {proof ? (
+          <>
+            <div className={styles.row}>
+              <span className={styles.label}>{t("student_spp_qris_principal")}</span>
+              <span className={styles.value}>{formatIdr(proof.principal_amount)}</span>
+            </div>
+            <div className={styles.row}>
+              <span className={styles.label}>{t("student_spp_qris_fee")}</span>
+              <span className={styles.value}>{formatIdr(proof.payer_fee_amount)}</span>
+            </div>
+          </>
+        ) : null}
         <div className={styles.row}>
           <span className={styles.label}>{t("student_spp_success_total")}</span>
           <span className={`${styles.value} ${styles.total}`}>{formatIdr(animatedAmount)}</span>

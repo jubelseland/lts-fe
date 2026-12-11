@@ -1,5 +1,6 @@
 import { fetchApi } from "@/lib/api/core/api";
 import {
+  adminContactsResponseSchema,
   announcementDetailResponseSchema,
   announcementListParamsSchema,
   announcementListResponseSchema,
@@ -28,21 +29,16 @@ export const homeService = {
       requireAuth: true,
     });
 
-    const parsed = ssbProfileResponseSchema.parse(raw);
-    const rawName = parsed.data?.name?.trim() || "";
-    const isBinna = !rawName || rawName.toLowerCase().includes("binna");
+    return ssbProfileResponseSchema.parse(raw);
+  },
 
-    return {
-      ...parsed,
-      data: {
-        ...parsed.data,
-        name: isBinna ? "Liga TopSkor" : rawName,
-        image:
-          isBinna || !parsed.data?.image || parsed.data.image.toLowerCase().includes("binna")
-            ? "/images/logo-lts.png"
-            : parsed.data.image,
-      },
-    };
+  getAdminContacts: async () => {
+    const raw = await fetchApi<unknown>("/pwa/admin-contacts", {
+      method: "GET",
+      requireAuth: true,
+    });
+
+    return adminContactsResponseSchema.parse(raw);
   },
 
   listBanners: async () => {

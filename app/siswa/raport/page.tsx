@@ -208,9 +208,9 @@ export default function StudentReportCardPage() {
           aria-pressed={filterActive}
           aria-haspopup="dialog"
           className={cn(
-            "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-xs transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C91D2E]/30 active:scale-95",
+            "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-xs transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-500/30 active:scale-95",
             filterActive
-              ? "bg-[#C91D2E] text-white hover:bg-[#b01826]"
+              ? "bg-sky-500 text-white hover:bg-sky-600"
               : "bg-slate-100 text-slate-700 hover:bg-slate-200",
           )}
         >
@@ -223,13 +223,13 @@ export default function StudentReportCardPage() {
 
       <main className="mx-auto w-full max-w-lg space-y-5 p-5">
         <section
-          className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#C91D2E] via-[#b01826] to-[#7f111c] p-5 text-white shadow-sm"
+          className="relative overflow-hidden rounded-[24px] bg-linear-to-br from-sky-500 via-sky-400 to-blue-600 p-5 text-white shadow-sm"
           aria-label={studentName}
         >
           <div className="pointer-events-none absolute -right-8 -bottom-8 size-36 rounded-full bg-white/15 blur-xl" />
 
           <div className="relative z-10 flex items-center gap-3.5">
-            <div className="relative size-16 shrink-0 overflow-hidden rounded-full bg-[#9B1422] p-0.5 shadow-md flex items-center justify-center text-white font-black text-xl select-none">
+            <div className="relative size-16 shrink-0 overflow-hidden rounded-full bg-sky-600 p-0.5 shadow-md flex items-center justify-center text-white font-black text-xl select-none">
               <span className="drop-shadow-xs">{(studentName || "S").charAt(0).toUpperCase()}</span>
               {avatarUrl ? (
                 /* Dynamic media URLs come from the authenticated student API. */
@@ -248,7 +248,7 @@ export default function StudentReportCardPage() {
               <h2 className="truncate text-lg font-bold leading-snug drop-shadow-xs">
                 {studentName}
               </h2>
-              <p className="mt-0.5 truncate text-xs font-medium text-rose-100">
+              <p className="mt-0.5 truncate text-xs font-medium text-sky-100">
                 {playerMeta}
               </p>
             </div>
@@ -328,10 +328,10 @@ export default function StudentReportCardPage() {
                     <Link
                       href={`/siswa/raport/${report.id}`}
                       aria-label={`${t("student_raport_open_detail")}: ${reportTitle}`}
-                      className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-[20px] border border-slate-100 bg-white p-4 text-left shadow-sm transition-all hover:border-rose-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C91D2E]/30 active:scale-[0.99]"
+                      className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-[20px] border border-slate-100 bg-white p-4 text-left shadow-sm transition-all hover:border-sky-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-500/30 active:scale-[0.99]"
                     >
                       <span className="flex min-w-0 items-center gap-4">
-                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-[#C91D2E] transition-colors group-hover:bg-rose-100">
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 transition-colors group-hover:bg-sky-100">
                           <FileDown className="size-6" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
@@ -343,7 +343,7 @@ export default function StudentReportCardPage() {
                           </span>
                         </span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-1 rounded-xl bg-slate-50 px-2.5 py-2 text-[10px] font-bold text-slate-500 transition-colors group-hover:bg-rose-50 group-hover:text-[#C91D2E]">
+                      <span className="flex shrink-0 items-center gap-1 rounded-xl bg-slate-50 px-2.5 py-2 text-[10px] font-bold text-slate-500 transition-colors group-hover:bg-sky-50 group-hover:text-sky-600">
                         <span>{t("student_raport_open_detail")}</span>
                         <ChevronRight className="size-4" aria-hidden="true" />
                       </span>

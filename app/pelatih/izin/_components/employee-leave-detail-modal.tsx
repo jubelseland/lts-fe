@@ -245,7 +245,7 @@ export function EmployeeLeaveDetailModal({
                     onApprove(detail.id, detail.name, reviewNotes.trim() || undefined);
                     onClose();
                   }}
-                  className="flex-1 py-2.5 bg-[#C91D2E] hover:bg-[#b01826] text-white rounded-xl text-xs font-bold transition-all shadow-sm shadow-[#C91D2E]/20 cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-1.5"
+                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm shadow-blue-600/20 cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-1.5"
                 >
                   {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                   <span>Setujui</span>

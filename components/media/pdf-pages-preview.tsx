@@ -1,12 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import {
-  getSwipePanelWidth,
-  getSwipeTrackStyle,
-  useSwipeTabs,
-} from "@/lib/hooks/use-swipe-tabs";
 
 type Pdfjs = typeof import("pdfjs-dist");
 
@@ -16,7 +11,9 @@ function loadPdfjs() {
   if (!pdfjsLoader) {
     pdfjsLoader = import("pdfjs-dist")
       .then((pdfjs) => {
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+        // Versi di query menjaga worker tetap sama dengan API pdf.js
+        // dan melewati cache service worker versi lama.
+        pdfjs.GlobalWorkerOptions.workerSrc = `/pdf.worker.min.mjs?v=${pdfjs.version}`;
         return pdfjs;
       })
       .catch((error) => {
@@ -27,28 +24,20 @@ function loadPdfjs() {
   return pdfjsLoader;
 }
 
-function pageIdsFor(count: number) {
-  return Array.from({ length: Math.max(count, 1) }, (_, index) => String(index + 1));
-}
-
 function PdfPageCanvas({
   pdf,
   pageNumber,
   width,
-  active,
-  paint,
 }: {
   pdf: PDFDocumentProxy;
   pageNumber: number;
   width: number;
-  active: boolean;
-  paint: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !paint || width < 32) return;
+    if (!canvas || width < 32) return;
 
     let cancelled = false;
     let renderTask: RenderTask | null = null;
@@ -77,15 +66,9 @@ function PdfPageCanvas({
       cancelled = true;
       renderTask?.cancel();
     };
-  }, [pdf, pageNumber, width, paint]);
+  }, [pdf, pageNumber, width]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden={!active}
-      className="block h-auto min-h-72 w-full bg-white"
-    />
-  );
+  return <canvas ref={canvasRef} className="block h-auto w-full max-w-full bg-white" />;
 }
 
 export function PdfPagesPreview({
@@ -99,21 +82,27 @@ export function PdfPagesPreview({
 }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [page, setPage] = useState("1");
   const [failed, setFailed] = useState(false);
-  const pageIds = useMemo(() => pageIdsFor(pageCount), [pageCount]);
-  const activePage = pageIds.includes(page) ? page : (pageIds[0] ?? "1");
-  const {
-    swipeOffsetX,
-    isSwiping,
-    containerWidth,
-    ...swipeHandlers
-  } = useSwipeTabs({
-    value: activePage,
-    values: pageIds,
-    onValueChange: setPage,
-  });
-  const activeIndex = Math.max(0, pageIds.indexOf(activePage));
+  const [width, setWidth] = useState(0);
+  const observerRef = useRef<ResizeObserver | null>(null);
+
+  const bindHost = useCallback((node: HTMLDivElement | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (!node) return;
+
+    const measure = () => {
+      const next = Math.floor(node.getBoundingClientRect().width);
+      if (next > 0) setWidth((prev) => (prev === next ? prev : next));
+    };
+    measure();
+
+    if (typeof ResizeObserver === "undefined") return;
+    observerRef.current = new ResizeObserver(measure);
+    observerRef.current.observe(node);
+  }, []);
+
+  useEffect(() => () => observerRef.current?.disconnect(), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -124,7 +113,6 @@ export function PdfPagesPreview({
       setFailed(false);
       setPdf(null);
       setPageCount(0);
-      setPage("1");
       try {
         const pdfjs = await loadPdfjs();
         if (cancelled) return;
@@ -171,65 +159,24 @@ export function PdfPagesPreview({
   return (
     <div className={className ?? "w-full bg-white"}>
       <div
-        data-allow-tab-swipe
-        className="relative touch-pan-y overflow-hidden bg-white"
-        {...swipeHandlers}
+        ref={bindHost}
+        role="document"
+        aria-label={title}
+        className="flex w-full flex-col gap-2 overflow-x-hidden bg-slate-100 touch-pan-y"
       >
-        <div
-          style={getSwipeTrackStyle(
-            activeIndex,
-            pageIds.length,
-            swipeOffsetX,
-            isSwiping,
-            containerWidth,
-          )}
-        >
-          {pageIds.map((id, index) => (
-            <div
-              key={id}
-              className="min-w-full shrink-0 bg-white"
-              style={{ width: getSwipePanelWidth(pageIds.length) }}
-              aria-hidden={id === activePage ? undefined : true}
-            >
-              {pdf ? (
-                <PdfPageCanvas
-                  pdf={pdf}
-                  pageNumber={index + 1}
-                  width={containerWidth}
-                  active={id === activePage}
-                  paint={Math.abs(index - activeIndex) <= 1}
-                />
-              ) : (
-                <div className="min-h-72 w-full bg-white" />
-              )}
-            </div>
-          ))}
-        </div>
+        {pdf ? (
+          Array.from({ length: pageCount }, (_, index) => (
+            <PdfPageCanvas key={index + 1} pdf={pdf} pageNumber={index + 1} width={width} />
+          ))
+        ) : (
+          <div className="min-h-72 w-full bg-white" />
+        )}
       </div>
 
       {pageCount > 1 ? (
-        <div
-          data-no-tab-swipe
-          className="flex items-center justify-center gap-3 px-4 py-2.5"
-        >
-          <div className="flex items-center gap-1.5" aria-label={`${title}, halaman ${activePage} dari ${pageCount}`}>
-            {pageIds.map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setPage(id)}
-                className={`h-1.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                  id === activePage ? "w-5 bg-sky-600" : "w-1.5 bg-slate-300"
-                }`}
-                aria-label={`Halaman ${id}`}
-                aria-current={id === activePage ? "true" : undefined}
-              />
-            ))}
-          </div>
-          <p className="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
-            {activePage} / {pageCount}
-          </p>
-        </div>
+        <p className="px-4 py-2.5 text-center text-[10px] font-bold tracking-wide text-slate-400 uppercase">
+          {pageCount} halaman
+        </p>
       ) : null}
     </div>
   );

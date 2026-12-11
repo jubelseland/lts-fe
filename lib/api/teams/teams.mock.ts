@@ -73,7 +73,7 @@ export function getMockStudentTeam(currentUser?: {
 
   return studentTeamSchema.parse({
     id: "team-ku15",
-    name: "Liga TopSkor KU-15",
+    name: "Liga Top Skor KU-15",
     age_class: "U-15",
     description: "Skuad resmi kamu untuk latihan harian dan kompetisi Akademi.",
     is_active: true,

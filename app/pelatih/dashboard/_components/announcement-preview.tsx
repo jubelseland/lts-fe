@@ -53,7 +53,7 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
     <section>
       <div className="mb-3 flex items-end justify-between px-1">
         <div>
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[#f26b3f]">
+          <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[#BE1E2D]">
             Akademi Bulletin
           </p>
           <h2 className="mt-1 text-base font-extrabold tracking-tight text-slate-800">
@@ -76,7 +76,7 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#e45d36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f]"
+            className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9E1724] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE1E2D]"
           >
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
             Coba lagi
@@ -86,7 +86,7 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
         <>
           <div
             data-allow-tab-swipe
-            className="overflow-hidden border-l-4 border-[#f26b3f] bg-white shadow-[0_10px_28px_rgba(9,44,77,0.07)] ring-1 ring-slate-100"
+            className="overflow-hidden border-l-4 border-[#BE1E2D] bg-white shadow-[0_10px_28px_rgba(9,44,77,0.07)] ring-1 ring-slate-100"
             {...swipeHandlers}
           >
             <div
@@ -109,7 +109,7 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
                     key={announcement.id}
                     type="button"
                     onClick={() => onOpen?.(announcement.id)}
-                    className="group relative min-w-full shrink-0 touch-pan-y p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f]"
+                    className="group relative min-w-full shrink-0 touch-pan-y p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE1E2D]"
                     style={{ width: getSwipePanelWidth(announcements.length) }}
                     aria-label={`Buka pengumuman ${title}`}
                     tabIndex={announcement.id === latest.id ? 0 : -1}
@@ -118,7 +118,7 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#f26b3f]">
+                          <span className="inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#BE1E2D]">
                             <Megaphone className="h-3 w-3" aria-hidden="true" />
                             {t("dash_announcement")}
                           </span>
@@ -127,7 +127,7 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
                             {getAnnouncementAudienceLabel(announcement, lang)}
                           </span>
                         </div>
-                        <h3 className="mt-3 line-clamp-2 text-sm font-extrabold leading-snug tracking-tight text-slate-800 group-hover:text-[#e45d36]">
+                        <h3 className="mt-3 line-clamp-2 text-sm font-extrabold leading-snug tracking-tight text-slate-800 group-hover:text-[#9E1724]">
                           {title}
                         </h3>
                         <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
@@ -139,7 +139,7 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
                         </span>
                       </div>
                       <ArrowUpRight
-                        className="h-5 w-5 shrink-0 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#f26b3f]"
+                        className="h-5 w-5 shrink-0 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#BE1E2D]"
                         aria-hidden="true"
                       />
                     </div>
@@ -161,9 +161,9 @@ export function AnnouncementPreview({ onOpen }: AnnouncementPreviewProps) {
                     key={announcement.id}
                     type="button"
                     onClick={() => setActiveIndex(index)}
-                    className={`h-1.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26b3f] ${
+                    className={`h-1.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE1E2D] ${
                       index === activeIndex
-                        ? "w-5 bg-[#f26b3f]"
+                        ? "w-5 bg-[#BE1E2D]"
                         : "w-1.5 bg-slate-300"
                     }`}
                     aria-label={`Tampilkan pengumuman ${index + 1}`}

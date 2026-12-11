@@ -13,27 +13,27 @@
   --vv-offset-top: 0px;
   --browser-chrome: 0px;
   --app-height: 100svh;
-  --app-header: #C8102E;
+  --app-header: #2b3990;
   --app-surface: #ffffff;
   --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #27272A;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #27272A;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #27272A;
-  --primary: #C8102E;
-  --primary-foreground: #ffffff;
-  --secondary: #FDECEF;
-  --secondary-foreground: #A30D26;
-  --muted: #F7F7F8;
-  --muted-foreground: #71717A;
-  --accent: #FDECEF;
-  --accent-foreground: #C8102E;
-  --destructive: #DC2626;
-  --border: #E4E4E7;
-  --input: #E4E4E7;
-  --ring: #C8102E;
+  --popover-foreground: #0f172a;
+  --primary: #0f172a;
+  --primary-foreground: #f8fafc;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #e11d48;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2b3990;
 }
 
 /* Safari/Chrome URL bar overlays the page on mobile — lift bottom CTAs above it.
@@ -52,25 +52,25 @@
   height: var(--app-height, 100dvh);
   transform: translateX(-50%);
   overflow: hidden;
-  background-color: #f5f7fa !important;
+  background-color: transparent;
 }
 
-/* Auth shell: uniform #f5f7fa across all screens */
+/* Auth shell: netral, foto hanya di dalam .auth-screen (bukan tiling di kiri-kanan desktop). */
 html[data-route="auth"],
 html[data-route="auth"] body {
-  background-color: #f5f7fa !important;
+  background-color: #ffffff !important;
   background-image: none !important;
 }
 
 html[data-route="auth"] body > div {
-  background-color: #f5f7fa !important;
+  background-color: #ffffff;
 }
 
 @media (min-width: 769px) {
   html[data-route="auth"],
   html[data-route="auth"] body,
   html[data-route="auth"] body > div {
-    background-color: #f5f7fa !important;
+    background-color: #f1f5f9 !important;
   }
 }
 
@@ -83,6 +83,10 @@ html[data-keyboard="open"][data-route="auth"] body {
 
 html[data-keyboard="open"][data-route="auth"] .auth-form-view {
   justify-content: flex-end;
+}
+
+html[data-keyboard="open"][data-route="auth"] .auth-logo {
+  width: 6rem;
 }
 
 html[data-keyboard="open"][data-route="auth"] .auth-back-row {
@@ -115,6 +119,21 @@ html[data-keyboard="open"][data-route="auth"] .auth-card {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /* Liga TopSkor logo colours: navy shield, red wordmark. */
+  --color-brand-50: #eef0fa;
+  --color-brand-100: #dde1f5;
+  --color-brand-200: #c0c7ec;
+  --color-brand-300: #98a3de;
+  --color-brand-400: #6a78c8;
+  --color-brand-500: #4452ac;
+  --color-brand-600: #2b3990;
+  --color-brand-700: #232f78;
+  --color-brand-800: #1b2566;
+  --color-brandred-50: #fcedee;
+  --color-brandred-100: #f9d9dc;
+  --color-brandred-500: #be1e2d;
+  --color-brandred-600: #be1e2d;
+  --color-brandred-700: #9e1724;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

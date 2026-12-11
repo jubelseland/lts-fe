@@ -20,7 +20,7 @@ export function ClassHeroCard({ team, staffCount, studentCount }: ClassHeroCardP
       aria-label={team.name}
     >
       {ageLabel ? (
-        <p className="absolute top-0 right-0 rounded-bl-xl bg-[#C91D2E] px-2.5 py-1.5 text-[11px] font-bold tracking-tight text-white">
+        <p className="absolute top-0 right-0 rounded-bl-xl bg-[#0D47A1] px-2.5 py-1.5 text-[11px] font-bold tracking-tight text-white">
           {ageLabel}
         </p>
       ) : null}

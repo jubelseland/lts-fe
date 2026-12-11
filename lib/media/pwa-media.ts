@@ -37,7 +37,7 @@ export function unwrapMediaUrl(src?: string | null): string {
 }
 
 const PUBLIC_SAME_ORIGIN =
-  /^\/(?:images|img|icon|icons|favicon|apple-touch|bb\.png|offline)/i;
+  /^\/(?:images|img|icon|icons|favicon|apple-touch|offline)/i;
 
 export function toPwaMediaUrl(src?: string | null): string {
   const trimmed = src?.trim() ?? "";

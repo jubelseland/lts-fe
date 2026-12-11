@@ -14,7 +14,7 @@ export function AuthGate({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const isAuthRoute = pathname.includes("/auth");
+  const isAuthRoute = pathname === "/";
   const isOfflineRoute = pathname.includes("/offline");
   const [hydrated, setHydrated] = useState(false);
   const isAuthenticated = usePwaUserStore((state) => state.isAuthenticated);
@@ -51,7 +51,7 @@ export function AuthGate({
     }
 
     if (!isAuthRoute && !isOfflineRoute && !sessionOk) {
-      router.replace(`/auth`);
+      router.replace("/");
     }
   }, [hydrated, isAuthRoute, isOfflineRoute, isAuthenticated, router]);
 

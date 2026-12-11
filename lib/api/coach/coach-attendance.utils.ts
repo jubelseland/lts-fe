@@ -377,7 +377,7 @@ export function isSessionMatchingSquad(s: any, selSquad: any, selectedSquadId?: 
 export function getTeamBadgeDetails(teamName = "") {
   const lower = teamName.toLowerCase();
   if (lower.includes("utama")) {
-    return { icon: Trophy, label: "Tim Utama", tag: "Skuad Inti", accentBg: "bg-rose-50 text-[#C91D2E] border-rose-200", iconBg: "bg-gradient-to-br from-[#C91D2E] to-[#9B1422] text-white" };
+    return { icon: Trophy, label: "Tim Utama", tag: "Skuad Inti", accentBg: "bg-blue-50 text-blue-700 border-blue-200", iconBg: "bg-gradient-to-br from-blue-600 to-indigo-700 text-white" };
   }
   if (lower.includes("train")) {
     return { icon: Flame, label: "Training", tag: "Pengembangan", accentBg: "bg-amber-50 text-amber-800 border-amber-200", iconBg: "bg-gradient-to-br from-amber-500 to-orange-600 text-white" };

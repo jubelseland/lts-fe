@@ -1,42 +1,76 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
-  findCheckoutPaymentMethod,
-  getAttemptMethodCode,
-  getBillPayAmount,
-  getLatestPendingAttempt,
   getPaymentBillId,
+  isBillCancelled,
   getSummaryActiveCount,
   getSummaryOutstanding,
   hasSummaryAmount,
   hasSummaryCount,
   isBillOutstanding,
   isBillPaid,
-  isFlowPaid,
   sumOutstandingAmount,
   toCheckoutPaymentMethods,
+  type CheckoutPaymentMethod,
 } from "@/lib/api/payments/payments.catalog";
-import { paymentsService } from "@/lib/api/payments/payments.service";
+import {
+  getPaymentErrorCode,
+  getPaymentErrorMessage,
+  getPaymentErrorStatus,
+} from "@/lib/api/payments/payments.errors";
+import {
+  hasPendingPayment,
+  isVaAllowed,
+  resolveBillFlow,
+} from "@/lib/api/payments/payments.flow";
 import type {
   StudentBill,
   StudentBillDetail,
   StudentPayment,
-  StudentPaymentAttempt,
 } from "@/lib/api/payments/payments.schemas";
 import {
   paymentQueryKeys,
-  useCreateBillPaymentAttempt,
+  studentBillDetailOptions,
+  studentPaymentProofsOptions,
+  useStartStudentBillPayment,
   useStudentBill,
   useStudentBills,
   useStudentBillsSummary,
   useStudentPaymentHistory,
   useStudentPaymentMethods,
+  useStudentPaymentProofs,
 } from "@/lib/api/payments/use-payments";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePaymentUiStore } from "@/store/payment-ui-store";
 import { useTranslation } from "@/store/i18n-store";
+
+/** QRIS tidak bergantung pada daftar payment-methods; ketersediaannya ditentukan payment-quote. */
+const QRIS_METHOD: CheckoutPaymentMethod = {
+  id: "qris",
+  kind: "qris",
+  paymentMethodId: "qris",
+  badge: "QRIS",
+  nameId: "QRIS",
+  nameEn: "QRIS",
+  descriptionId: "Scan DANA, GoPay, OVO, atau m-banking",
+  descriptionEn: "Scan with DANA, GoPay, OVO, or m-banking",
+};
+
+function createPaymentIdempotencyKey() {
+  const uniquePart =
+    typeof globalThis.crypto?.randomUUID === "function"
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  return `student-pay:${uniquePart}`;
+}
+
+function requiresNewIdempotencyKey(error: unknown) {
+  const data = (error as { data?: { errors?: { retry_requires_new_idempotency_key?: unknown } } })
+    ?.data;
+  return data?.errors?.retry_requires_new_idempotency_key === true;
+}
 
 export function useStudentPaymentPage() {
   const { t, lang } = useTranslation();
@@ -44,40 +78,70 @@ export function useStudentPaymentPage() {
   const activeTab = usePaymentUiStore((state) => state.activeTab);
   const selectedBillId = usePaymentUiStore((state) => state.selectedBillId);
   const selectedChannel = usePaymentUiStore((state) => state.selectedChannel);
-  const lastAttemptId = usePaymentUiStore((state) => state.lastAttemptId);
+  const qrisCheckoutActive = usePaymentUiStore((state) => state.qrisCheckoutActive);
   const setTab = usePaymentUiStore((state) => state.setTab);
   const openCheckout = usePaymentUiStore((state) => state.openCheckout);
   const openInstruction = usePaymentUiStore((state) => state.openInstruction);
   const openSuccess = usePaymentUiStore((state) => state.openSuccess);
-  const resumePendingAttempt = usePaymentUiStore((state) => state.resumePendingAttempt);
   const openReceipt = usePaymentUiStore((state) => state.openReceipt);
   const setChannel = usePaymentUiStore((state) => state.setChannel);
+  const showQrisCheckout = usePaymentUiStore((state) => state.showQrisCheckout);
+  const hideQrisCheckout = usePaymentUiStore((state) => state.hideQrisCheckout);
   const backFromFlow = usePaymentUiStore((state) => state.backFromFlow);
   const resetFlow = usePaymentUiStore((state) => state.resetFlow);
-  const skipCheckout = usePaymentUiStore((state) => state.skipCheckout);
+  const showHistory = usePaymentUiStore((state) => state.showHistory);
   const queryClient = useQueryClient();
   const [isManualChecking, setIsManualChecking] = useState(false);
+  const paymentIdempotencyKeys = useRef<Record<string, string>>({});
+  const openingBillId = useRef<string | null>(null);
 
   const billsQuery = useStudentBills();
   const summaryQuery = useStudentBillsSummary();
   const historyQuery = useStudentPaymentHistory();
   const methodsQuery = useStudentPaymentMethods();
-  const createAttempt = useCreateBillPaymentAttempt();
+  const startPayment = useStartStudentBillPayment();
 
   const bills = Array.isArray(billsQuery.data) ? billsQuery.data : [];
   const pendingBills = useMemo(() => bills.filter(isBillOutstanding), [bills]);
   const paidBills = useMemo(() => bills.filter(isBillPaid), [bills]);
+  const cancelledBills = useMemo(() => bills.filter(isBillCancelled), [bills]);
   const resumeProbeId =
     selectedBillId ||
     (view === "list" && pendingBills.length === 1 ? pendingBills[0]?.id : null);
+  const listedBill = pendingBills.find((bill) => bill.id === resumeProbeId);
   const selectedBillQuery = useStudentBill(resumeProbeId, {
-    refetchInterval: view === "instruction" ? 5_000 : false,
+    // Verifikasi bukti QRIS dilakukan manual; VA berubah jauh lebih cepat.
+    refetchInterval:
+      view === "instruction" ? (listedBill?.virtual_account ? 5_000 : 15_000) : false,
   });
+  const proofsQuery = useStudentPaymentProofs(
+    view === "list" ? null : selectedBillId,
+    { refetchInterval: view === "instruction" ? 15_000 : false },
+  );
 
   const historyFromApi = Array.isArray(historyQuery.data) ? historyQuery.data : [];
   const historyItems = useMemo<StudentPayment[]>(() => {
-    if (historyFromApi.length > 0) return historyFromApi;
-    return paidBills.map((bill) => ({
+    const cancelledBillIds = new Set(cancelledBills.map((bill) => bill.id));
+    const apiHistory = historyFromApi.filter(
+      (payment) => !cancelledBillIds.has(getPaymentBillId(payment) || ""),
+    );
+    const existingBillIds = new Set(apiHistory.map((payment) => getPaymentBillId(payment)));
+    const cancelledHistory = cancelledBills
+      .filter((bill) => !existingBillIds.has(bill.id))
+      .map((bill) => ({
+        id: bill.id,
+        finance_bill_id: bill.id,
+        amount: bill.amount_due || bill.original_amount,
+        paid_at: bill.issued_at,
+        status: bill.status,
+        status_code: "cancelled",
+        channel: null,
+        invoice_number: bill.invoice_number,
+        bill,
+      }));
+
+    if (historyFromApi.length > 0) return [...apiHistory, ...cancelledHistory];
+    const paidHistory = paidBills.map((bill) => ({
       id: bill.id,
       finance_bill_id: bill.id,
       amount_paid: bill.total_paid || bill.amount_due,
@@ -88,19 +152,8 @@ export function useStudentPaymentPage() {
       invoice_number: bill.invoice_number,
       bill,
     }));
-  }, [historyFromApi, paidBills]);
-
-  const paymentMethods = useMemo(
-    () => toCheckoutPaymentMethods(Array.isArray(methodsQuery.data) ? methodsQuery.data : []),
-    [methodsQuery.data],
-  );
-  const selectedMethod = findCheckoutPaymentMethod(paymentMethods, selectedChannel);
-
-  useEffect(() => {
-    if (skipCheckout) return;
-    if (!selectedMethod || selectedMethod.id === selectedChannel) return;
-    setChannel(selectedMethod.id);
-  }, [selectedChannel, selectedMethod, setChannel, skipCheckout]);
+    return [...paidHistory, ...cancelledHistory];
+  }, [cancelledBills, historyFromApi, paidBills]);
 
   const selectedBill =
     selectedBillQuery.data ??
@@ -108,17 +161,18 @@ export function useStudentPaymentPage() {
     paidBills.find((bill) => bill.id === selectedBillId) ??
     null;
 
-  const selectedAttempt = useMemo<StudentPaymentAttempt | null>(() => {
-    const attempts = Array.isArray(selectedBillQuery.data?.payment_attempts)
-      ? selectedBillQuery.data.payment_attempts
-      : [];
-    return (
-      attempts.find((attempt) => attempt.id === lastAttemptId) ??
-      getLatestPendingAttempt(attempts) ??
-      attempts.at(-1) ??
-      null
-    );
-  }, [lastAttemptId, selectedBillQuery.data]);
+  const proofs = proofsQuery.data ?? [];
+  const latestProof = proofs[0] ?? null;
+  const pendingProof = latestProof?.status === "pending" ? latestProof : null;
+  const rejectedProof = latestProof?.status === "failed" ? latestProof : null;
+  const settledProof = latestProof?.status === "paid" ? latestProof : null;
+
+  const checkoutMethods = useMemo(() => {
+    const virtualAccounts = toCheckoutPaymentMethods(
+      Array.isArray(methodsQuery.data) ? methodsQuery.data : [],
+    ).filter((method) => method.kind === "va");
+    return [QRIS_METHOD, ...(selectedBill && isVaAllowed(selectedBill) ? virtualAccounts : [])];
+  }, [methodsQuery.data, selectedBill]);
 
   const totalDue = hasSummaryAmount(summaryQuery.data)
     ? getSummaryOutstanding(summaryQuery.data)
@@ -132,30 +186,72 @@ export function useStudentPaymentPage() {
     pendingBills.length === 1 &&
     (selectedBillQuery.isPending ||
       selectedBillQuery.isPlaceholderData ||
-      Boolean(getLatestPendingAttempt(selectedBillQuery.data?.payment_attempts)));
+      Boolean(selectedBillQuery.data && hasPendingPayment(selectedBillQuery.data)));
   const isListLoading = billsQuery.isPending || summaryQuery.isPending || waitingResumeProbe;
   const isListError = billsQuery.isError && !billsQuery.data;
 
-  const resumeAttempt = (billId: string, attempt: StudentPaymentAttempt) => {
-    resumePendingAttempt({
-      billId,
-      attemptId: attempt.id,
-      channel: getAttemptMethodCode(attempt) || "qris",
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const refreshLists = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: paymentQueryKeys.list });
+    void queryClient.invalidateQueries({ queryKey: paymentQueryKeys.summary });
+    void queryClient.invalidateQueries({ queryKey: paymentQueryKeys.history });
+  }, [queryClient]);
 
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+  /**
+   * Ambil detail + bukti terbaru lalu buka tampilan yang sesuai. Dipakai saat
+   * tagihan dipilih, dari deep link notifikasi, dan setelah error 404/409/422.
+   */
+  const openBill = useCallback(
+    async (billId: string) => {
+      if (openingBillId.current === billId) return;
+      openingBillId.current = billId;
+
+      try {
+        const [detail, billProofs] = await Promise.all([
+          queryClient.fetchQuery({ ...studentBillDetailOptions(billId), staleTime: 0 }),
+          queryClient.fetchQuery({ ...studentPaymentProofsOptions(billId), staleTime: 0 }),
+        ]);
+        if (!detail) throw new Error(t("student_spp_load_error"));
+
+        const flow = resolveBillFlow(detail, billProofs);
+        if (flow.kind === "paid") {
+          showHistory();
+          openReceipt(billId);
+        } else if (flow.kind === "cancelled") {
+          resetFlow();
+          toast.error(t("student_spp_bill_cancelled"));
+        } else if (flow.kind === "payable") {
+          openCheckout(billId);
+        } else {
+          openInstruction(billId);
+        }
+        scrollToTop();
+      } catch (error) {
+        if (getPaymentErrorStatus(error) === 404) {
+          resetFlow();
+          refreshLists();
+        }
+        toast.error(getPaymentErrorMessage(error, t("student_spp_load_error")));
+      } finally {
+        openingBillId.current = null;
+      }
+    },
+    [openCheckout, openInstruction, openReceipt, queryClient, refreshLists, resetFlow, showHistory, t],
+  );
+
+  // Langsung tampilkan status bila satu-satunya tagihan sedang menunggu pembayaran.
   useEffect(() => {
     if (view !== "list" || activeTab !== "tagihan") return;
     if (pendingBills.length !== 1) return;
     if (selectedBillQuery.isPlaceholderData || !selectedBillQuery.isSuccess) return;
 
-    const bill = pendingBills[0];
-    const attempt = getLatestPendingAttempt(selectedBillQuery.data?.payment_attempts);
-    if (!bill || !attempt) return;
-    resumeAttempt(bill.id, attempt);
+    const bill = selectedBillQuery.data;
+    if (!bill || bill.id !== pendingBills[0].id || !hasPendingPayment(bill)) return;
+    openInstruction(bill.id);
   }, [
     activeTab,
+    openInstruction,
     pendingBills,
     selectedBillQuery.data,
     selectedBillQuery.isPlaceholderData,
@@ -163,107 +259,134 @@ export function useStudentPaymentPage() {
     view,
   ]);
 
-  const finishPaid = useCallback(() => {
-    openSuccess();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    void queryClient.invalidateQueries({ queryKey: paymentQueryKeys.list });
-    void queryClient.invalidateQueries({ queryKey: paymentQueryKeys.summary });
-    void queryClient.invalidateQueries({ queryKey: paymentQueryKeys.history });
-  }, [openSuccess, queryClient]);
-
+  // Halaman status berpindah sendiri begitu pembayaran disetujui atau ditolak.
   useEffect(() => {
-    if (view !== "instruction") return;
-    if (!isFlowPaid(selectedBillQuery.data, selectedAttempt)) return;
-    finishPaid();
-  }, [finishPaid, selectedAttempt, selectedBillQuery.data, view]);
+    if (view !== "instruction" || !selectedBillId) return;
+    const bill = selectedBillQuery.data;
+    if (!bill || selectedBillQuery.isPlaceholderData || !proofsQuery.data) return;
+    if (selectedBillQuery.isFetching || proofsQuery.isFetching) return;
 
-  const startPay = async (bill: StudentBill) => {
-    let detail =
-      queryClient.getQueryData<StudentBillDetail>(paymentQueryKeys.detail(bill.id)) ?? null;
-
-    if (!getLatestPendingAttempt(detail?.payment_attempts)) {
-      try {
-        const response = await paymentsService.getBill(bill.id);
-        detail = response.data ?? null;
-        if (detail) queryClient.setQueryData(paymentQueryKeys.detail(bill.id), detail);
-      } catch {
-        detail = null;
-      }
-    }
-
-    const pendingAttempt = getLatestPendingAttempt(detail?.payment_attempts);
-    if (pendingAttempt) {
-      resumeAttempt(bill.id, pendingAttempt);
+    const flow = resolveBillFlow(bill, proofsQuery.data);
+    if (flow.kind === "paid") {
+      openSuccess();
+      // Rincian biaya di halaman sukses dibaca dari bukti yang sudah disetujui.
+      void queryClient.invalidateQueries({ queryKey: paymentQueryKeys.proofs(selectedBillId) });
+    } else if (flow.kind === "cancelled") {
+      resetFlow();
+      toast.error(t("student_spp_bill_cancelled"));
+    } else if (flow.kind === "payable") {
+      openCheckout(selectedBillId);
+      if (flow.rejected) toast.error(t("student_spp_qris_rejected_title"));
+    } else {
       return;
     }
+    refreshLists();
+    scrollToTop();
+  }, [
+    openCheckout,
+    openSuccess,
+    proofsQuery.data,
+    proofsQuery.isFetching,
+    queryClient,
+    refreshLists,
+    resetFlow,
+    selectedBillId,
+    selectedBillQuery.data,
+    selectedBillQuery.isFetching,
+    selectedBillQuery.isPlaceholderData,
+    t,
+    view,
+  ]);
 
-    openCheckout(bill.id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const submitPayment = async () => {
+  const payWithVirtualAccount = async () => {
     if (!selectedBill) return;
 
-    const existingAttempt = getLatestPendingAttempt(selectedBillQuery.data?.payment_attempts);
-    if (existingAttempt) {
-      resumeAttempt(selectedBill.id, existingAttempt);
-      return;
-    }
-
-    const amount = getBillPayAmount(selectedBill);
-    if (amount <= 0) {
-      toast.error(t("student_spp_toast_confirm_error"));
-      return;
-    }
-
-    const paymentMethodId = selectedMethod?.paymentMethodId;
-    if (!paymentMethodId) {
-      toast.error(t("student_spp_toast_confirm_error"));
-      return;
-    }
+    const idempotencyKey =
+      paymentIdempotencyKeys.current[selectedBill.id] ?? createPaymentIdempotencyKey();
+    paymentIdempotencyKeys.current[selectedBill.id] = idempotencyKey;
 
     try {
-      const response = await createAttempt.mutateAsync({
+      const response = await startPayment.mutateAsync({
         billId: selectedBill.id,
-        payload: {
-          amount,
-          payment_method_id: paymentMethodId,
-        },
+        idempotencyKey,
       });
-      const attempt = response.data ?? null;
+      const started = response.data ?? null;
       const refreshed = await selectedBillQuery.refetch();
       const latestBill = refreshed.data;
 
-      if (isFlowPaid(latestBill, attempt)) {
-        finishPaid();
+      if (started?.payment_status === "paid") {
+        openSuccess();
+        refreshLists();
+        scrollToTop();
         return;
       }
 
-      toast.success(t("student_spp_toast_pending_title"), {
-        description: t("student_spp_toast_pending_desc"),
-        duration: 2500,
-      });
-      openInstruction(attempt?.id);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      const refreshed = await selectedBillQuery.refetch();
-      const pendingAttempt = getLatestPendingAttempt(refreshed.data?.payment_attempts);
-      if (pendingAttempt) {
-        resumeAttempt(selectedBill.id, pendingAttempt);
+      if (started?.payment_status === "rejected") {
+        delete paymentIdempotencyKeys.current[selectedBill.id];
+        toast.error(response.message || t("student_spp_toast_confirm_error"));
         return;
       }
-      toast.error(t("student_spp_toast_confirm_error"));
+
+      const paymentStatus = started?.payment_status ?? latestBill?.payment_status;
+      if (
+        !paymentStatus ||
+        !["active", "processing", "unknown", "review_required"].includes(paymentStatus)
+      ) {
+        toast.error(response.message || t("student_spp_toast_confirm_error"));
+        return;
+      }
+
+      queryClient.setQueryData<StudentBillDetail | null>(
+        paymentQueryKeys.detail(selectedBill.id),
+        (current) =>
+          current
+            ? {
+                ...current,
+                payment_status: paymentStatus,
+                virtual_account: started?.virtual_account ?? current.virtual_account ?? null,
+              }
+            : current,
+      );
+
+      toast.success(t("student_spp_toast_btn_va_pending_title"), {
+        description: t("student_spp_toast_btn_va_pending_desc"),
+        duration: 2500,
+      });
+      openInstruction(selectedBill.id);
+      scrollToTop();
+    } catch (error) {
+      if (requiresNewIdempotencyKey(error)) {
+        delete paymentIdempotencyKeys.current[selectedBill.id];
+      }
+      toast.error(getPaymentErrorMessage(error, t("student_spp_toast_confirm_error")));
+      // Bukti QRIS yang menunggu membuat VA ditolak; tampilkan keadaan terbaru.
+      if (
+        ["PAYMENT_NOT_AVAILABLE", "BILL_ALREADY_PAID"].includes(getPaymentErrorCode(error)) ||
+        getPaymentErrorStatus(error) === 404
+      ) {
+        await openBill(selectedBill.id);
+        return;
+      }
+      const refreshed = await selectedBillQuery.refetch();
+      if (refreshed.data && hasPendingPayment(refreshed.data)) {
+        openInstruction(selectedBill.id);
+        return;
+      }
+      if (refreshed.data?.payment_status === "rejected") {
+        delete paymentIdempotencyKeys.current[selectedBill.id];
+      }
     }
+  };
+
+  const showSubmittedProof = (billId: string) => {
+    openInstruction(billId);
+    scrollToTop();
   };
 
   const refreshSelectedBill = async () => {
     setIsManualChecking(true);
     try {
-      const result = await selectedBillQuery.refetch();
-      const bill = result.data;
-      if (isFlowPaid(bill, selectedAttempt)) {
-        finishPaid();
-      }
+      await Promise.all([selectedBillQuery.refetch(), proofsQuery.refetch()]);
     } finally {
       setIsManualChecking(false);
     }
@@ -285,9 +408,25 @@ export function useStudentPaymentPage() {
     activeTab,
     setTab,
     selectedBill,
+    qrisCheckoutActive,
+    hasSelectedBillId: Boolean(selectedBillId),
+    isSelectedBillLoading: Boolean(selectedBillId) && selectedBillQuery.isPending,
+    isSelectedBillError: Boolean(selectedBillId) && selectedBillQuery.isError,
+    retrySelectedBill: () => {
+      void selectedBillQuery.refetch();
+      void proofsQuery.refetch();
+    },
+    // Tanpa daftar bukti, halaman status belum tahu apakah yang menunggu QRIS atau VA.
+    isStatusReady: proofsQuery.data !== undefined,
+    isStatusError: proofsQuery.isError,
     selectedChannel,
-    paymentMethods,
+    checkoutMethods,
+    pendingProof,
+    rejectedProof,
+    settledProof,
     setChannel,
+    showQrisCheckout,
+    hideQrisCheckout,
     pendingBills,
     historyItems,
     totalDue,
@@ -301,15 +440,15 @@ export function useStudentPaymentPage() {
       void methodsQuery.refetch();
     },
     isHistoryLoading: historyQuery.isPending && historyFromApi.length === 0 && paidBills.length === 0,
-    isSubmitting: createAttempt.isPending,
+    isSubmitting: startPayment.isPending,
     isCheckingStatus: isManualChecking,
-    startPay,
-    submitPayment,
+    startPay: (bill: StudentBill) => void openBill(bill.id),
+    openBill,
+    payWithVirtualAccount,
+    showSubmittedProof,
     refreshSelectedBill,
     openHistoryReceipt,
     backFromFlow,
     resetFlow,
-    skipCheckout,
-    selectedAttempt,
   };
 }
