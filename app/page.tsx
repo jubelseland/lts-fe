@@ -270,7 +270,7 @@ export default function AuthPage() {
             <form onSubmit={handleLogin} className="space-y-3">
               <div>
                 <label className="text-xs font-bold text-slate-600 ml-1 mb-1 block">
-                  Email / NISN / Username
+                  Email / Username / NISN
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
@@ -293,7 +293,7 @@ export default function AuthPage() {
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
-                    placeholder="Email, NIK, atau username..."
+                    placeholder="Email, Username, atau NISN..."
                     className={`w-full bg-slate-50 border rounded-xl pl-11 pr-4 py-3.5 text-sm normal-case text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2B3990] focus:border-transparent transition-all ${
                       fieldErrors.username
                         ? "border-rose-400"
