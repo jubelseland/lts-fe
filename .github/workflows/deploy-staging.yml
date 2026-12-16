@@ -67,13 +67,13 @@ jobs:
             NEXT_PUBLIC_API_BASE_URL=https://dev-liga-topskor.jubelse.com
             NEXT_PUBLIC_API_STAGING_URL=https://dev-liga-topskor.jubelse.com
             NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL=https://pub-d8ff5d84e47e43f3b6e2f21d4a6ea747.r2.dev
-            NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyBd4xOzqqY9-kmBd2v7lnSM2bb0ZY3KVSU
-            NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=ssb-binna-banua-staging.firebaseapp.com
-            NEXT_PUBLIC_FIREBASE_PROJECT_ID=ssb-binna-banua-staging
-            NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=ssb-binna-banua-staging.firebasestorage.app
-            NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=98651586635
-            NEXT_PUBLIC_FIREBASE_APP_ID=1:98651586635:web:b027178c03a69284898dce
-            NEXT_PUBLIC_FIREBASE_VAPID_KEY=BLAjH91xjxXd-FQ7aAySUflNTQhpe_NRNBopjENm1p_afmbUN0Kq-jrN0o2K-JncOBJnQO92NU2ZCcKWHCeYtTM
+            NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyAmDwdH5Ljev-_r_-_DlBLv4J7T5S8jwBk
+            NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=lts-dev-ad6ef.firebaseapp.com
+            NEXT_PUBLIC_FIREBASE_PROJECT_ID=lts-dev-ad6ef
+            NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=lts-dev-ad6ef.firebasestorage.app
+            NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=959251544361
+            NEXT_PUBLIC_FIREBASE_APP_ID=1:959251544361:web:bb1347e1189509c04b5f38
+            NEXT_PUBLIC_FIREBASE_VAPID_KEY=BLHjH7eqfiMkZhELqIdQ83KCejfHVf0va6H8OR7JzKFYVw3siCIBPSTTx4NMnsceWxeOjVE3rEYOleFF2_Pww4Y
 
   deploy:
     name: Deploy to VPS staging

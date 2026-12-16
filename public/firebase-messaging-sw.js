@@ -136,12 +136,12 @@ importScripts("https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js
 importScripts("https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js");
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBd4xOzqqY9-kmBd2v7lnSM2bb0ZY3KVSU",
-  authDomain: "ssb-binna-banua-staging.firebaseapp.com",
-  projectId: "ssb-binna-banua-staging",
-  storageBucket: "ssb-binna-banua-staging.firebasestorage.app",
-  messagingSenderId: "98651586635",
-  appId: "1:98651586635:web:b027178c03a69284898dce",
+  apiKey: "AIzaSyAmDwdH5Ljev-_r_-_DlBLv4J7T5S8jwBk",
+  authDomain: "lts-dev-ad6ef.firebaseapp.com",
+  projectId: "lts-dev-ad6ef",
+  storageBucket: "lts-dev-ad6ef.firebasestorage.app",
+  messagingSenderId: "959251544361",
+  appId: "1:959251544361:web:bb1347e1189509c04b5f38",
 };
 
 if (!firebase.apps.length) {

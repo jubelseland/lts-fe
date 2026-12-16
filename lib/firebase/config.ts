@@ -4,27 +4,27 @@ import { getMessaging, isSupported, type Messaging } from "firebase/messaging";
 export const firebaseConfig = {
   apiKey:
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
-    "AIzaSyBd4xOzqqY9-kmBd2v7lnSM2bb0ZY3KVSU",
+    "AIzaSyAmDwdH5Ljev-_r_-_DlBLv4J7T5S8jwBk",
   authDomain:
     process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
-    "ssb-binna-banua-staging.firebaseapp.com",
+    "lts-dev-ad6ef.firebaseapp.com",
   projectId:
     process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
-    "ssb-binna-banua-staging",
+    "lts-dev-ad6ef",
   storageBucket:
     process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ||
-    "ssb-binna-banua-staging.firebasestorage.app",
+    "lts-dev-ad6ef.firebasestorage.app",
   messagingSenderId:
     process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ||
-    "98651586635",
+    "959251544361",
   appId:
     process.env.NEXT_PUBLIC_FIREBASE_APP_ID ||
-    "1:98651586635:web:b027178c03a69284898dce",
+    "1:959251544361:web:bb1347e1189509c04b5f38",
 };
 
 export const FIREBASE_VAPID_KEY =
   process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY ||
-  "BLAjH91xjxXd-FQ7aAySUflNTQhpe_NRNBopjENm1p_afmbUN0Kq-jrN0o2K-JncOBJnQO92NU2ZCcKWHCeYtTM";
+  "BLHjH7eqfiMkZhELqIdQ83KCejfHVf0va6H8OR7JzKFYVw3siCIBPSTTx4NMnsceWxeOjVE3rEYOleFF2_Pww4Y";
 
 export function getFirebaseApp(): FirebaseApp | null {
   if (typeof window === "undefined") return null;
