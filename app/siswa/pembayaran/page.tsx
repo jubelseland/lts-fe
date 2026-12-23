@@ -32,15 +32,16 @@ import {
 
 /** Deep link notifikasi: /siswa/pembayaran?bill=<id> membuka tagihan tersebut. */
 function BillDeepLink({ onOpen }: { onOpen: (billId: string) => void }) {
-  const router = useRouter();
   const billId = useSearchParams().get("bill");
   const isAuthenticated = usePwaUserStore((state) => state.isAuthenticated);
 
   useEffect(() => {
     if (!billId || !isAuthenticated) return;
-    router.replace("/siswa/pembayaran", { scroll: false });
+    // Bukan router.replace: di build produksi query `bill` tidak ikut terhapus,
+    // sehingga efek ini terus membuka ulang tagihan yang sudah ditutup.
+    window.history.replaceState(null, "", "/siswa/pembayaran");
     onOpen(billId);
-  }, [billId, isAuthenticated, onOpen, router]);
+  }, [billId, isAuthenticated, onOpen]);
 
   return null;
 }
