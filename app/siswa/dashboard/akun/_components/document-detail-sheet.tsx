@@ -177,7 +177,7 @@ function DocumentPreview({
   return (
     <div className="space-y-2">
       <div
-        className={`relative overflow-auto overscroll-contain rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-inner [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isFullscreen ? "h-[calc(100dvh-205px)]" : "h-[min(44dvh,360px)]"}`}
+        className={`relative overflow-auto rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-inner [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isFullscreen ? "h-[calc(100dvh-205px)]" : "h-[min(44dvh,360px)]"}`}
         aria-label={previewLabel}
       >
         {status === "loading" ? (

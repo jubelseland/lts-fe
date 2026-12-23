@@ -93,14 +93,17 @@ export function BottomSheet({
                   }
                   y.set(0);
                 }}
+                // Tinggi dibatasi agar sheet dan tombol tutup tidak terdorong keluar layar;
+                // isi yang lebih panjang di-scroll di bawah gagang dan tombol tutup.
                 className={cn(
-                  "relative rounded-t-[32px] border border-slate-200 border-b-0 bg-white shadow-[0_-18px_60px_rgba(15,23,42,0.18)]",
+                  "relative flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-t-[32px] border border-slate-200 border-b-0 bg-white shadow-[0_-18px_60px_rgba(15,23,42,0.18)]",
+                  fullScreen && "max-h-dvh",
                   className,
                 )}
               >
                 <div
                   onPointerDown={(event) => dragControls.start(event)}
-                  className="flex items-center justify-center pt-3 pb-3 cursor-grab active:cursor-grabbing select-none touch-none"
+                  className="flex shrink-0 items-center justify-center pt-3 pb-3 cursor-grab active:cursor-grabbing select-none touch-none"
                   aria-label="Geser ke bawah untuk menutup"
                 >
                   <div className="w-12 h-1.5 rounded-full bg-slate-200" />
@@ -110,14 +113,16 @@ export function BottomSheet({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-200 text-slate-500 transition-all"
+                    className="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-200 text-slate-500 transition-all"
                     aria-label="Tutup"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
 
-                <div className="px-5 pt-1 pb-6">{children}</div>
+                <div className="relative z-0 min-h-0 overflow-y-auto overscroll-contain px-5 pt-1 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {children}
+                </div>
               </motion.section>
             </motion.div>
           </div>
