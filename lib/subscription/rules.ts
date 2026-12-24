@@ -58,12 +58,6 @@ export function hasFeature(subscription: Subscription | null | undefined, featur
   return subscription.features.includes(feature);
 }
 
-export function renewalNotice(subscription: Subscription | null | undefined) {
-  if (!subscription || subscription.locked) return null;
-  const { state } = subscription;
-  return state === "expiring" || state === "grace" ? state : null;
-}
-
 export function viewerFromUser(
   user: { role?: string; roles?: string[]; active_actor?: string } | null | undefined,
 ): Viewer {

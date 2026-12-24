@@ -219,7 +219,7 @@ try {
     check("beranda tampil", await t.waitFor("lainnya", 180000));
     for (const label of ["merchandise", "izin", "raport", "prestasi"]) check(`menu ${label} tersembunyi`, !(await t.has(label)));
     for (const label of ["absensi", "spp", "kelas"]) check(`menu ${label} ada`, await t.has(label));
-    check("banner hampir habis", await t.has("tinggal 5 hari"));
+    check("tidak ada pemberitahuan masa aktif", !(await t.has("masa aktif")));
     await t.shot("2-basic");
     await t.go("/siswa/lainnya");
     check("menu Tim ada, Cidera tidak", (await t.waitFor("chat admin")) && !(await t.has("cidera")));

@@ -4,7 +4,6 @@ import { MobileDock } from "@/components/layouts/mobile-dock";
 import { HomeBannerCarousel } from "@/components/features/student/home-banner-carousel";
 import { SquadSelectionModal } from "@/app/pelatih/jadwal/_components/squad-selection-modal";
 import { useSsbProfile } from "@/lib/api/home/use-home";
-import { RenewalBanner } from "@/components/subscription/renewal-banner";
 import { useSubscription } from "@/lib/subscription/use-subscription";
 import { DashboardHeader } from "./_components/dashboard-header";
 import { QuickActions } from "./_components/quick-actions";
@@ -101,7 +100,6 @@ export default function TeacherDashboardPage() {
       </DashboardHeader>
 
       <main className="relative z-20 -mt-10 space-y-6 px-5">
-        <RenewalBanner />
         <QuickActions
           pendingLeavesCount={pendingLeavesCount}
           pendingInjuriesCount={pendingInjuriesCount}

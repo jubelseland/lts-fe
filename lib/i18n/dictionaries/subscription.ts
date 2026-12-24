@@ -9,9 +9,6 @@ export const subscriptionDict = {
     sub_retry: "Coba lagi",
     sub_checking: "Memeriksa...",
     sub_logout: "Keluar",
-    sub_expiring: "Masa aktif layanan SSB tinggal {days} hari.",
-    sub_expiring_today: "Masa aktif layanan SSB berakhir hari ini.",
-    sub_grace: "Masa aktif layanan SSB sudah lewat. Hubungi admin SSB Anda.",
   },
   en: {
     sub_locked_hero: "Oops, locked for now!",
@@ -23,8 +20,5 @@ export const subscriptionDict = {
     sub_retry: "Try again",
     sub_checking: "Checking...",
     sub_logout: "Log out",
-    sub_expiring: "Your academy's service ends in {days} days.",
-    sub_expiring_today: "Your academy's service ends today.",
-    sub_grace: "Your academy's service period has passed. Contact your academy admin.",
   },
 };
