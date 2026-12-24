@@ -12,7 +12,7 @@ import type {
   MarketplaceVariantSize,
 } from "./marketplace.schemas";
 
-const DEFAULT_MARKETPLACE_MEDIA_BASE = "https://pub-d8ff5d84e47e43f3b6e2f21d4a6ea747.r2.dev";
+const DEFAULT_MARKETPLACE_MEDIA_BASE = "https://media.jubelse.com";
 
 let learnedMediaBase = "";
 
