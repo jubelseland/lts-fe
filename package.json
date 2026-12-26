@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:subscription": "node --test lib/subscription/rules.test.mjs",
+    "test:marketplace": "node --test lib/api/marketplace/marketplace.sizes.test.mjs",
     "e2e:subscription": "node scripts/e2e-subscription.mjs"
   },
   "dependencies": {

@@ -15,11 +15,14 @@ import {
 } from "@/lib/api/marketplace/use-marketplace";
 import { formatPrice } from "../_utils/format-price";
 import { marketplaceErrorMessage } from "@/lib/api/marketplace/marketplace.catalog";
+import { nextPickedSize } from "@/lib/api/marketplace/marketplace.sizes";
 import {
   buildAddCartPayload,
-  optionSizeKeys,
+  optionSizeChoices,
   selectedOptionPrice,
+  selectedOptionSizeLabel,
   selectedOptionStock,
+  sizePickerHeadingKey,
   toCardProduct,
   toProductView,
 } from "../_utils/product-view";
@@ -48,7 +51,7 @@ export default function MerchandiseDetailPage() {
   );
 
   const activeOption = productView?.options[selectedOption];
-  const sizes = optionSizeKeys(activeOption);
+  const sizes = optionSizeChoices(activeOption);
   const unitPrice = selectedOptionPrice(activeOption, selectedSize);
   const displayStock = selectedOptionStock(activeOption, selectedSize);
   const heroPath = activeOption?.imagePath || product?.imagePath;
@@ -62,11 +65,8 @@ export default function MerchandiseDetailPage() {
   );
 
   React.useEffect(() => {
-    const next = optionSizeKeys(activeOption);
-    setSelectedSize((current) => {
-      if (!next.length) return null;
-      return current && next.includes(current) ? current : (next[0] ?? null);
-    });
+    const next = optionSizeChoices(activeOption);
+    setSelectedSize((current) => nextPickedSize(next, current));
   }, [activeOption?.id]);
 
   React.useEffect(() => {
@@ -113,9 +113,7 @@ export default function MerchandiseDetailPage() {
       : product.shortName);
   const longDescription = (product.description?.trim().length ?? 0) > 140;
 
-  const canAdd =
-    displayStock > 0 &&
-    (optionSizeKeys(activeOption).length === 0 || Boolean(selectedSize));
+  const canAdd = displayStock > 0;
 
   const handleAdd = async () => {
     if (!activeOption) return false;
@@ -135,7 +133,13 @@ export default function MerchandiseDetailPage() {
       return false;
     }
     toast.success(t("student_merch_added_cart"), {
-      description: [displayName, selectedSize, `x${qty}`].filter(Boolean).join(" • "),
+      description: [
+        displayName,
+        selectedOptionSizeLabel(activeOption, selectedSize, productView.sizeScheme),
+        `x${qty}`,
+      ]
+        .filter(Boolean)
+        .join(" • "),
     });
     return true;
   };
@@ -273,7 +277,7 @@ export default function MerchandiseDetailPage() {
           {sizes.length > 0 && (
           <div className="mt-5">
             <h3 className="text-sm font-bold text-slate-900 mb-2.5">
-              {t("student_merch_select_size")}
+              {t(sizePickerHeadingKey(productView.sizeScheme))}
               {displayStock != null && (
                 <span className="ml-2 text-xs font-semibold text-slate-400">
                   · {t("student_merch_stock")} {displayStock}
@@ -282,11 +286,11 @@ export default function MerchandiseDetailPage() {
             </h3>
             <div className="flex flex-wrap gap-2">
               {sizes.map((s) => {
-                const active = selectedSize === s;
+                const active = selectedSize === s.value;
                 return (
                   <button
-                    key={s}
-                    onClick={() => setSelectedSize(s)}
+                    key={s.value}
+                    onClick={() => setSelectedSize(s.value)}
                     className={cn(
                       "min-w-9 h-9 px-3 rounded-full text-xs font-bold border transition active:scale-95",
                       active
@@ -294,7 +298,7 @@ export default function MerchandiseDetailPage() {
                         : "bg-white border-slate-200 text-slate-600 hover:border-slate-300",
                     )}
                   >
-                      {s}
+                      {s.label}
                   </button>
                 );
               })}
