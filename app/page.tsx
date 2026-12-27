@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -11,6 +10,16 @@ import { useLogin } from "@/lib/auth/use-login";
 import { loginInputSchema } from "@/lib/api/auth/auth.schemas";
 
 import { authService } from "@/lib/api/auth/auth.service";
+import {
+  RESEND_COOLDOWN_SECONDS,
+  codeRetryAfterSeconds,
+  codeThrottleMessage,
+  emailFromLoginIdentifier,
+  formatCountdown,
+  passwordResetProblem,
+  sanitizeResetCode,
+  secondsUntil,
+} from "@/lib/auth/password-reset";
 
 function formatAuthErrorMessage(error: unknown): string {
   const msg = error instanceof Error ? error.message : String(error ?? "");
@@ -40,10 +49,26 @@ export default function AuthPage() {
 
   // Lupa Password State
   const [forgotEmail, setForgotEmail] = useState("");
-  const [resetToken, setResetToken] = useState("");
+  const [resetCode, setResetCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isResetting, setIsResetting] = useState(false);
+  const [isSendingCode, setIsSendingCode] = useState(false);
+  const [resendAvailableAt, setResendAvailableAt] = useState<number | null>(
+    null,
+  );
+  const [now, setNow] = useState(() => Date.now());
+  const resendSecondsLeft = secondsUntil(resendAvailableAt, now);
+
+  useEffect(() => {
+    if (resendAvailableAt === null) return;
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= resendAvailableAt) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendAvailableAt]);
 
   const handleLogin = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -81,61 +106,98 @@ export default function AuthPage() {
 
   const isLoading = login.isPending;
 
+  const startResendCooldown = (seconds: number) => {
+    const current = Date.now();
+    setNow(current);
+    setResendAvailableAt(current + seconds * 1000);
+  };
+
+  /** Kode tetap dianggap "sudah dikirim" saat dibatasi, karena kode sebelumnya masih bisa dipakai. */
+  const requestResetCode = async (
+    successTitle: string,
+  ): Promise<"sent" | "throttled" | "failed"> => {
+    try {
+      setIsSendingCode(true);
+      const res = await authService.forgotPassword(forgotEmail.trim());
+      startResendCooldown(RESEND_COOLDOWN_SECONDS);
+      toast.success(successTitle, {
+        description:
+          res.message ||
+          "Jika email terdaftar, kode verifikasi telah dikirim ke email tersebut.",
+      });
+      return "sent";
+    } catch (error) {
+      const retryAfter = codeRetryAfterSeconds(error);
+      if (retryAfter !== null) {
+        startResendCooldown(retryAfter);
+        toast.warning("Tunggu sebentar", {
+          description: codeThrottleMessage(error) ?? formatAuthErrorMessage(error),
+        });
+        return "throttled";
+      }
+      toast.error("Gagal mengirim kode", {
+        description: formatAuthErrorMessage(error),
+      });
+      return "failed";
+    } finally {
+      setIsSendingCode(false);
+    }
+  };
+
+  const openForgotPassword = () => {
+    if (!forgotEmail) setForgotEmail(emailFromLoginIdentifier(username));
+    setView("forgot-password");
+  };
+
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!forgotEmail) {
+    if (!forgotEmail.trim()) {
       toast.error("Gagal", { description: "Email harus diisi" });
       return;
     }
-    try {
-      setIsResetting(true);
-      const res = await authService.forgotPassword(forgotEmail);
-      if (res.data?.token) {
-        setResetToken(res.data.token);
-        setView("reset-password");
-        toast.success("Berhasil", {
-          description: "Token reset diterima (Staging Mode)",
-        });
-      } else {
-        toast.error("Gagal", {
-          description: "Token tidak ditemukan di respon",
-        });
-      }
-    } catch (error: any) {
-      toast.error("Gagal mengirim email reset", {
-        description: formatAuthErrorMessage(error),
-      });
-    } finally {
-      setIsResetting(false);
-    }
+    const outcome = await requestResetCode("Kode dikirim");
+    if (outcome === "failed") return;
+    setResetCode("");
+    setView("reset-password");
+  };
+
+  const handleResendCode = async () => {
+    if (isSendingCode || resendSecondsLeft > 0) return;
+    const outcome = await requestResetCode("Kode baru dikirim");
+    if (outcome === "sent") setResetCode("");
   };
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword !== confirmPassword) {
-      toast.error("Gagal", { description: "Konfirmasi password tidak cocok" });
-      return;
-    }
-    if (newPassword.length < 6) {
-      toast.error("Gagal", { description: "Password minimal 6 karakter" });
+    const problem = passwordResetProblem({
+      otp: resetCode,
+      password: newPassword,
+      passwordConfirmation: confirmPassword,
+    });
+    if (problem) {
+      toast.error("Gagal", { description: problem });
       return;
     }
     try {
       setIsResetting(true);
       await authService.resetPassword({
-        token: resetToken,
-        email: forgotEmail,
+        email: forgotEmail.trim(),
+        otp: resetCode,
         password: newPassword,
         password_confirmation: confirmPassword,
       });
       toast.success("Berhasil", {
-        description: "Password berhasil diubah. Silakan login.",
+        description: "Kata sandi berhasil diubah. Silakan login.",
       });
       setView("form");
       setPassword(newPassword);
-      setUsername(forgotEmail);
-    } catch (error: any) {
-      toast.error("Gagal reset password", {
+      setUsername(forgotEmail.trim());
+      setResetCode("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setResendAvailableAt(null);
+    } catch (error) {
+      toast.error("Gagal mengganti kata sandi", {
         description: formatAuthErrorMessage(error),
       });
     } finally {
@@ -315,7 +377,7 @@ export default function AuthPage() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => setView("forgot-password")}
+                    onClick={openForgotPassword}
                     className="text-[11px] text-[#BE1E2D] font-semibold hover:underline focus:outline-none"
                   >
                     Forgot Password?
@@ -415,7 +477,7 @@ export default function AuthPage() {
               ACCOUNT RECOVERY
             </h2>
             <p className="text-xs text-slate-600 mt-1 font-medium">
-              Enter your email to reset your password
+              Enter your email to receive a 6-digit code
             </p>
           </div>
 
@@ -438,6 +500,11 @@ export default function AuthPage() {
                     type="email"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
+                    name="email"
+                    autoComplete="email"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
                     placeholder="e.g. user@example.com"
                     required
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-4 py-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2B3990] focus:border-transparent transition-all"
@@ -448,13 +515,13 @@ export default function AuthPage() {
               <div className="pt-1">
                 <button
                   type="submit"
-                  disabled={isResetting}
+                  disabled={isSendingCode}
                   className="w-full bg-[#BE1E2D] hover:bg-[#9E1724] active:scale-[0.98] text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition-all duration-150 cursor-pointer disabled:opacity-70"
                 >
                   <span className="text-sm font-extrabold tracking-wide uppercase">
-                    {isResetting ? "Processing..." : "Send Reset Code"}
+                    {isSendingCode ? "Sending..." : "Send Code"}
                   </span>
-                  {!isResetting && (
+                  {!isSendingCode && (
                     <ArrowRight className="w-4 h-4 text-white/80" />
                   )}
                 </button>
@@ -472,7 +539,7 @@ export default function AuthPage() {
               type="button"
               onClick={() => setView("forgot-password")}
               className="p-2 rounded-full bg-white/85 hover:bg-white active:scale-95 text-[#2B3990] shadow-sm border border-[#2B3990]/10 transition-all duration-150 backdrop-blur-md"
-              aria-label="Kembali"
+              aria-label="Ganti email"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -484,10 +551,13 @@ export default function AuthPage() {
 
           <div className="auth-hero pointer-events-none shrink-0 flex flex-col items-center justify-start px-5 pt-6 pb-4 text-center">
             <h2 className="text-xl font-black tracking-wider text-[#2B3990]">
-              CODE RECEIVED
+              CHECK YOUR EMAIL
             </h2>
             <p className="text-xs text-slate-600 mt-1 font-medium">
-              Enter your new password below
+              Enter the 6-digit code sent to
+            </p>
+            <p className="max-w-full text-xs font-bold text-[#2B3990] break-all">
+              {forgotEmail.trim()}
             </p>
           </div>
 
@@ -498,6 +568,30 @@ export default function AuthPage() {
             onPointerDown={(event) => event.stopPropagation()}
           >
             <form onSubmit={handleResetPassword} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="reset-code"
+                  className="text-xs font-bold text-slate-600 ml-1 mb-1 block"
+                >
+                  Verification Code
+                </label>
+                <input
+                  id="reset-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={resetCode}
+                  onChange={(e) => setResetCode(sanitizeResetCode(e.target.value))}
+                  placeholder="6-digit code"
+                  required
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center text-lg font-bold tracking-[0.5em] text-slate-900 placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2B3990] focus:border-transparent transition-all"
+                />
+                <p className="mt-1.5 ml-1 text-[11px] text-slate-500">
+                  Valid for 10 minutes. Check your spam folder if it
+                  doesn&apos;t arrive.
+                </p>
+              </div>
+
               <div>
                 <label className="text-xs font-bold text-slate-600 ml-1 mb-1 block">
                   New Password
@@ -510,7 +604,8 @@ export default function AuthPage() {
                     type={showPassword ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
+                    autoComplete="new-password"
+                    placeholder="Minimum 8 characters"
                     required
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-12 py-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2B3990] focus:border-transparent transition-all"
                   />
@@ -540,6 +635,7 @@ export default function AuthPage() {
                     type={showPassword ? "text" : "password"}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
                     placeholder="Repeat new password"
                     required
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-12 py-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2B3990] focus:border-transparent transition-all"
@@ -559,6 +655,28 @@ export default function AuthPage() {
                 </button>
               </div>
             </form>
+
+            <div className="mt-3 flex items-center justify-between px-1 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setView("forgot-password")}
+                className="text-slate-500 hover:text-slate-700 focus:outline-none"
+              >
+                Change email
+              </button>
+              <button
+                type="button"
+                onClick={handleResendCode}
+                disabled={isSendingCode || resendSecondsLeft > 0}
+                className="text-[#BE1E2D] hover:underline focus:outline-none disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+              >
+                {isSendingCode
+                  ? "Sending..."
+                  : resendSecondsLeft > 0
+                    ? `Resend code in ${formatCountdown(resendSecondsLeft)}`
+                    : "Resend code"}
+              </button>
+            </div>
           </div>
         </div>
       )}

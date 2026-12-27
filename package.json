@@ -11,6 +11,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:auth": "node --test lib/auth/password-reset.test.mjs",
+    "e2e:auth": "node scripts/e2e-password-reset.mjs",
     "test:subscription": "node --test lib/subscription/rules.test.mjs",
     "e2e:subscription": "node scripts/e2e-subscription.mjs"
   },
