@@ -11,6 +11,12 @@ import type {
   MarketplaceProduct,
   MarketplaceVariantSize,
 } from "./marketplace.schemas";
+import {
+  formatMarketplaceSize,
+  isAllSizeToken,
+  marketplaceSizeLabel,
+  toMarketplaceSizeScheme,
+} from "./marketplace.sizes";
 
 const DEFAULT_MARKETPLACE_MEDIA_BASE = "https://media.jubelse.com";
 
@@ -206,9 +212,14 @@ export function getOrderItemName(item: MarketplaceOrderItem, lang: LanguageCode 
 }
 
 export function getOrderItemSizeLabel(item: MarketplaceOrderItem) {
-  return formatCartSize(
-    item.size_snapshot || item.product_size?.size || item.variant_size?.size || "",
-  );
+  const scheme = toMarketplaceSizeScheme(item.product?.category?.size_scheme);
+  const snapshot = item.size_snapshot?.trim();
+  const sizes = [item.variant_size, item.product_size];
+  if (!snapshot) {
+    return sizes.map((size) => marketplaceSizeLabel(size, scheme)).find(Boolean) || "";
+  }
+  const current = sizes.find((size) => size?.size?.trim() === snapshot);
+  return marketplaceSizeLabel(current ?? { size: snapshot }, scheme);
 }
 
 export function getOrderItemDetailLine(item: MarketplaceOrderItem) {
@@ -301,28 +312,11 @@ export function getCartItemSizeId(item: MarketplaceCartItem) {
   return item.marketplace_product_variant_size_id || item.variant_size_id || item.variant_size?.id || "";
 }
 
-function isAllSizeName(size?: string | null) {
-  const compact = (size || "").trim().toUpperCase().replace(/[\s-]+/g, "_");
-  return (
-    compact === "ALL_SIZE" ||
-    compact === "ALLSIZE" ||
-    compact === "FREE_SIZE" ||
-    compact === "ONE_SIZE" ||
-    compact === "ONESIZE"
-  );
-}
-
-function formatCartSize(size?: string | null) {
-  const value = size?.trim() || "";
-  if (!value) return "";
-  return isAllSizeName(value) ? "All Size" : value;
-}
-
 export function pickProductSize(sizes: MarketplaceVariantSize[] | undefined) {
   const active = (sizes ?? []).filter((size) => size.is_active !== false && size.id);
   if (active.length === 0) return undefined;
   if (active.length === 1) return active[0];
-  return active.find((size) => isAllSizeName(size.size)) ?? active[0];
+  return active.find((size) => isAllSizeToken(size.size)) ?? active[0];
 }
 
 function sizeValue(value: unknown): string {
@@ -404,11 +398,12 @@ export function getCartItemPrice(item: MarketplaceCartItem) {
 }
 
 export function getCartItemSizeLabel(item: MarketplaceCartItem) {
+  const scheme = toMarketplaceSizeScheme(item.product?.category?.size_scheme);
   return (
-    formatCartSize(item.variant_size?.size) ||
-    formatCartSize(item.product_size?.size) ||
-    formatCartSize(sizeValue(item.size)) ||
-    formatCartSize(pickProductSize(item.product?.sizes)?.size)
+    marketplaceSizeLabel(item.variant_size, scheme) ||
+    marketplaceSizeLabel(item.product_size, scheme) ||
+    formatMarketplaceSize(sizeValue(item.size), scheme) ||
+    marketplaceSizeLabel(pickProductSize(item.product?.sizes), scheme)
   );
 }
 

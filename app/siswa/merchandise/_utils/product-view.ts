@@ -13,6 +13,14 @@ import type {
   MarketplaceVariant,
   MarketplaceVariantSize,
 } from "@/lib/api/marketplace/marketplace.schemas";
+import {
+  marketplaceSizeLabel,
+  resolvePickedSize,
+  sizePickerChoices,
+  toMarketplaceSizeScheme,
+  type MarketplaceSizeChoice,
+  type MarketplaceSizeScheme,
+} from "@/lib/api/marketplace/marketplace.sizes";
 
 export type ProductOptionView = {
   id: string;
@@ -23,46 +31,43 @@ export type ProductOptionView = {
   price: number;
   stock: number;
   sizes: MarketplaceVariantSize[];
+  sizeChoices: MarketplaceSizeChoice[];
 };
 
-export const KIT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
-
-export function isAllSizeToken(size: string) {
-  const compact = size.trim().toUpperCase().replace(/[\s-]+/g, "_");
-  return (
-    compact === "ALL_SIZE" ||
-    compact === "ALLSIZE" ||
-    compact === "FREE_SIZE" ||
-    compact === "ONE_SIZE" ||
-    compact === "ONESIZE"
-  );
-}
-
-export function optionSizeKeys(option: ProductOptionView | undefined) {
-  if (!option) return [];
-  const explicit = option.sizes.filter((size) => !isAllSizeToken(size.size)).map((size) => size.size);
-  const hasAllSize = option.sizes.some((size) => isAllSizeToken(size.size));
-  if (!hasAllSize) return explicit;
-  const extras = explicit.filter((size) => !KIT_SIZES.includes(size as (typeof KIT_SIZES)[number]));
-  return [...KIT_SIZES, ...extras];
+export function optionSizeChoices(option: ProductOptionView | undefined) {
+  return option?.sizeChoices ?? [];
 }
 
 export function resolveOptionSize(option: ProductOptionView | undefined, selected: string | null) {
-  if (!option || !selected) return undefined;
-  const exact = option.sizes.find((size) => size.size === selected);
-  if (exact) return exact;
-  return option.sizes.find((size) => isAllSizeToken(size.size));
+  if (!option) return undefined;
+  return resolvePickedSize(option.sizes, selected);
+}
+
+export function selectedOptionSizeLabel(
+  option: ProductOptionView | undefined,
+  selected: string | null,
+  scheme: MarketplaceSizeScheme | null,
+) {
+  return marketplaceSizeLabel(resolveOptionSize(option, selected), scheme);
+}
+
+export function sizePickerHeadingKey(scheme: MarketplaceSizeScheme | null) {
+  if (scheme === "shoe") return "student_merch_select_size_shoe";
+  if (scheme === "ball") return "student_merch_select_size_ball";
+  return "student_merch_select_size";
 }
 
 export type ProductView = {
   card: MerchProduct;
   categoryId: string;
+  sizeScheme: MarketplaceSizeScheme | null;
   options: ProductOptionView[];
 };
 
 function toVariantOption(
   variant: MarketplaceVariant,
   fallback: { image: string; price: number; stock: number },
+  scheme: MarketplaceSizeScheme | null,
 ): ProductOptionView {
   const name = variant.name?.trim() || "Variant";
   const sizes = variant.sizes.filter((size) => size.is_active !== false);
@@ -78,6 +83,7 @@ function toVariantOption(
       ? sizes.reduce((sum, size) => sum + (size.stock_quantity || 0), 0)
       : fallback.stock,
     sizes,
+    sizeChoices: sizePickerChoices(sizes, scheme),
   };
 }
 
@@ -89,6 +95,7 @@ function toDefaultOption(
   product: MarketplaceProduct,
   name: string,
   image: string,
+  scheme: MarketplaceSizeScheme | null,
 ): ProductOptionView {
   const sizes = activeSizes(product.sizes);
   const hasSizes = sizes.length > 0;
@@ -103,6 +110,7 @@ function toDefaultOption(
       ? sizes.reduce((sum, size) => sum + (size.stock_quantity || 0), 0)
       : (product.stock_quantity ?? 0),
     sizes,
+    sizeChoices: sizePickerChoices(sizes, scheme),
   };
 }
 
@@ -113,22 +121,28 @@ export function toProductView(
   const name = pickLocalized(product.name, lang) || "Merchandise";
   const category = pickLocalized(product.category?.name, lang) || "Store";
   const image = resolveProductImage(product.image_path);
+  const sizeScheme = toMarketplaceSizeScheme(product.category?.size_scheme);
   const variants = product.variants
     .filter((variant) => variant.is_active !== false)
     .map((variant) =>
-      toVariantOption(variant, {
-        image,
-        price: product.price,
-        stock: product.stock_quantity ?? 0,
-      }),
+      toVariantOption(
+        variant,
+        {
+          image,
+          price: product.price,
+          stock: product.stock_quantity ?? 0,
+        },
+        sizeScheme,
+      ),
     );
-  const original = toDefaultOption(product, name, image);
+  const original = toDefaultOption(product, name, image, sizeScheme);
   const options: ProductOptionView[] = variants.length ? [original, ...variants] : [original];
   const sizes = [...new Set(variants.flatMap((option) => option.sizes.map((size) => size.size)))];
   const stockQuantity = getProductTotalStock(product);
 
   return {
     categoryId: product.marketplace_category_id || product.category?.id || "",
+    sizeScheme,
     options,
     card: {
       id: product.id,
@@ -171,11 +185,6 @@ export function toCategoryPills(
   ];
 }
 
-export function formatSizeLabel(size: string) {
-  if (isAllSizeToken(size)) return "All Size";
-  return size.trim();
-}
-
 export function defaultCartOptionIndex(_options: ProductOptionView[]) {
   return 0;
 }
@@ -186,7 +195,7 @@ export function buildAddCartPayload(
   selectedSize: string | null,
   quantity: number,
 ): { ok: true; payload: AddMarketplaceCartItemPayload } | { ok: false } {
-  const needsSize = optionSizeKeys(option).length > 0;
+  const needsSize = option.sizes.length > 0;
   const size = needsSize ? resolveOptionSize(option, selectedSize) : undefined;
   if (needsSize && !size) return { ok: false };
 

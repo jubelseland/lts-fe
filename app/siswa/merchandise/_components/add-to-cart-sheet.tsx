@@ -7,15 +7,18 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ProductImage } from "@/components/features/merchandise/product-image";
 import { useAddMarketplaceCartItem, useMarketplaceProduct } from "@/lib/api/marketplace/use-marketplace";
 import { marketplaceErrorMessage } from "@/lib/api/marketplace/marketplace.catalog";
+import { nextPickedSize } from "@/lib/api/marketplace/marketplace.sizes";
 import { useTranslation } from "@/store/i18n-store";
 import { cn } from "@/lib/utils";
 import type { MarketplaceProduct } from "@/lib/api/marketplace/marketplace.schemas";
 import { formatPrice } from "../_utils/format-price";
 import {
   buildAddCartPayload,
-  optionSizeKeys,
+  optionSizeChoices,
   selectedOptionPrice,
+  selectedOptionSizeLabel,
   selectedOptionStock,
+  sizePickerHeadingKey,
   toProductView,
 } from "../_utils/product-view";
 
@@ -40,17 +43,15 @@ export function AddToCartSheet({
   useEffect(() => {
     if (!source) return;
     setSelectedOption(0);
+    setSelectedSize(nextPickedSize(optionSizeChoices(view?.options[0]), null));
     setQty(1);
   }, [source?.id, lang]);
 
   const activeOption = view?.options[selectedOption];
-  const sizes = optionSizeKeys(activeOption);
+  const sizes = optionSizeChoices(activeOption);
 
   useEffect(() => {
-    setSelectedSize((current) => {
-      if (!sizes.length) return null;
-      return current && sizes.includes(current) ? current : (sizes[0] ?? null);
-    });
+    setSelectedSize((current) => nextPickedSize(sizes, current));
   }, [activeOption?.id]);
 
   const unitPrice = selectedOptionPrice(activeOption, selectedSize);
@@ -59,9 +60,7 @@ export function AddToCartSheet({
     (view?.options.length ?? 0) > 1 && activeOption?.kind === "variant"
       ? activeOption.name
       : (view?.card.shortName ?? "");
-  const canAdd =
-    Boolean(source && activeOption && stock > 0) &&
-    (optionSizeKeys(activeOption).length === 0 || Boolean(selectedSize));
+  const canAdd = Boolean(source && activeOption && stock > 0);
 
   useEffect(() => {
     setQty((value) => Math.min(value, Math.max(1, stock || 1)));
@@ -81,7 +80,13 @@ export function AddToCartSheet({
       return;
     }
     toast.success(t("student_merch_added"), {
-      description: [displayName, selectedSize, `x${qty}`].filter(Boolean).join(" • "),
+      description: [
+        displayName,
+        selectedOptionSizeLabel(activeOption, selectedSize, view.sizeScheme),
+        `x${qty}`,
+      ]
+        .filter(Boolean)
+        .join(" • "),
     });
     const keepOpen = (view.options.length ?? 0) > 1;
     if (keepOpen) {
@@ -148,19 +153,19 @@ export function AddToCartSheet({
           {sizes.length > 0 && (
             <div>
               <h3 className="text-sm font-bold text-slate-900 mb-2.5">
-                {t("student_merch_select_size")}
+                {t(sizePickerHeadingKey(view.sizeScheme))}
                 <span className="ml-2 text-xs font-semibold text-slate-400">
                   · {t("student_merch_stock")} {stock}
                 </span>
               </h3>
               <div className="flex flex-wrap gap-2">
                 {sizes.map((size) => {
-                  const active = selectedSize === size;
+                  const active = selectedSize === size.value;
                   return (
                     <button
-                      key={size}
+                      key={size.value}
                       type="button"
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => setSelectedSize(size.value)}
                       className={cn(
                         "min-w-9 h-9 px-3 rounded-full text-xs font-bold border transition active:scale-95",
                         active
@@ -168,7 +173,7 @@ export function AddToCartSheet({
                           : "bg-white border-slate-200 text-slate-600 hover:border-slate-300",
                       )}
                     >
-                      {size}
+                      {size.label}
                     </button>
                   );
                 })}
