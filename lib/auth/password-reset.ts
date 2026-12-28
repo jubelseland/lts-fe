@@ -85,8 +85,53 @@ export function formatCountdown(seconds: number): string {
   return `${minutes}:${rest}`;
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isEmailAddress(value: string): boolean {
+  return EMAIL_PATTERN.test(value.trim());
+}
+
 /** Email dari kolom login dipakai ulang di form lupa kata sandi; username dan NISN tidak. */
 export function emailFromLoginIdentifier(identifier: string): string {
   const trimmed = identifier.trim();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : "";
+  return isEmailAddress(trimmed) ? trimmed : "";
+}
+
+/** Syarat kata sandi baru yang ditampilkan sebagai daftar centang saat mengetik. */
+export function passwordRules(password: string, passwordConfirmation: string) {
+  return {
+    longEnough: password.length >= PASSWORD_MIN_LENGTH,
+    matches: passwordConfirmation.length > 0 && password === passwordConfirmation,
+  };
+}
+
+/** Langkah lupa kata sandi: email, kode dari email, lalu kata sandi baru. */
+export type PasswordResetStep = "email" | "code" | "password";
+
+interface FieldErrors {
+  status?: unknown;
+  errors?: Record<string, unknown> | null;
+}
+
+/** Pesan pertama untuk satu kolom dari respons 422 Laravel (`errors.password[0]`), atau null. */
+export function fieldErrorMessage(error: unknown, field: string): string | null {
+  if (!error || typeof error !== "object") return null;
+  const value = (error as FieldErrors).errors?.[field];
+  const first = Array.isArray(value) ? value[0] : value;
+  return typeof first === "string" && first.trim() ? first : null;
+}
+
+/**
+ * Langkah yang perlu diperbaiki setelah `/auth/reset-password` menolak isian.
+ * 422 tanpa kolom (kode salah, kedaluwarsa, atau sudah dipakai) dan 422 `otp` kembali ke langkah kode.
+ * Null untuk error yang bukan isian: jaringan, server, atau batas percobaan.
+ */
+export function resetFailureStep(error: unknown): PasswordResetStep | null {
+  if (!error || typeof error !== "object") return null;
+  const { status, errors } = error as FieldErrors;
+  if (status !== 422) return null;
+  const fields = errors && typeof errors === "object" ? Object.keys(errors) : [];
+  if (fields.includes("password")) return "password";
+  if (fields.includes("email")) return "email";
+  return "code";
 }

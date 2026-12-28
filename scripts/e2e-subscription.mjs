@@ -269,12 +269,12 @@ try {
     check("halaman awal", await t.waitFor("log in", 180000));
     await sleep(1500);
     await t.click("Log In");
-    check("form login", await t.waitFor("login now"));
+    check("form login", await t.waitFor("masuk sekarang"));
     const fill = (selector, value) => t.evaluate(`(() => { const i = document.querySelector(${JSON.stringify(selector)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, ${JSON.stringify(value)}); i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
     await sleep(1500);
     await fill("input:not([type=password])", "pelatih@example.test");
     await fill("input[type=password]", "password");
-    await t.click("LOGIN NOW");
+    await t.click("Masuk sekarang");
     check("layar terkunci", await t.waitFor("sedang dinonaktifkan", 180000));
     check("kontak admin", await t.waitFor("admin akademi"));
     check("tombol coba lagi dan keluar", (await t.has("coba lagi")) && (await t.has("keluar")));
