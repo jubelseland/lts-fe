@@ -34,22 +34,26 @@ export const authService = {
   },
 
   /**
-   * Request forgot password token
+   * Meminta kode verifikasi 6 angka ke email. Respons selalu sama untuk email terdaftar maupun tidak;
+   * 429 `RATE_LIMITED` membawa `errors.retry_after_seconds`.
    */
   forgotPassword: async (email: string) => {
-    return fetchApi<any>("/api/v1/auth/forgot-password", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-      requireAuth: false,
-    });
+    return fetchApi<{ success: boolean; message?: string; data: null }>(
+      "/api/v1/auth/forgot-password",
+      {
+        method: "POST",
+        body: JSON.stringify({ email }),
+        requireAuth: false,
+      },
+    );
   },
 
   /**
-   * Submit reset password
+   * Mengganti kata sandi dengan kode dari email. Kode salah atau kedaluwarsa dibalas 422.
    */
   resetPassword: async (payload: {
-    token: string;
     email: string;
+    otp: string;
     password: string;
     password_confirmation: string;
   }) => {

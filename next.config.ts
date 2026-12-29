@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "pub-d8ff5d84e47e43f3b6e2f21d4a6ea747.r2.dev",
       },
+      {
+        protocol: "https",
+        hostname: "media.jubelse.com",
+      },
     ],
   },
   async redirects() {

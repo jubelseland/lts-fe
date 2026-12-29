@@ -8,7 +8,6 @@ import { usePwaUserStore } from "@/store/pwa-user-store";
 import { usePaymentUiStore } from "@/store/payment-ui-store";
 import { resolveAvatarUrl } from "@/lib/auth/config";
 import { useSsbProfile } from "@/lib/api/home/use-home";
-import { RenewalBanner } from "@/components/subscription/renewal-banner";
 import { useSubscription } from "@/lib/subscription/use-subscription";
 import {
   useStudentAttendanceSummary,
@@ -97,7 +96,6 @@ export default function StudentDashboardPage() {
         onOpenAttendance={() => navigate("/siswa/absensi")}
         onOpenPayments={() => navigate("/siswa/pembayaran")}
       />
-      <RenewalBanner className="mx-5 mb-5" />
       <DashboardMenu onNavigate={navigate} />
       {has("announcement") && (
         <DashboardAnnouncement

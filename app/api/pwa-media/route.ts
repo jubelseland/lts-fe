@@ -6,6 +6,7 @@ function isAllowedRemoteUrl(target: URL, apiOrigin: string) {
   return (
     target.hostname.endsWith(".r2.cloudflarestorage.com") ||
     target.hostname.endsWith(".r2.dev") ||
+    target.hostname === "media.jubelse.com" ||
     target.hostname.includes("cloudflarestorage.com") ||
     target.hostname.includes("amazonaws.com") ||
     target.hostname.includes("digitaloceanspaces.com") ||

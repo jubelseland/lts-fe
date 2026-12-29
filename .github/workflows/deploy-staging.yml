@@ -66,7 +66,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_BASE_URL=https://dev-liga-topskor.jubelse.com
             NEXT_PUBLIC_API_STAGING_URL=https://dev-liga-topskor.jubelse.com
-            NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL=https://pub-d8ff5d84e47e43f3b6e2f21d4a6ea747.r2.dev
+            NEXT_PUBLIC_MARKETPLACE_MEDIA_BASE_URL=https://media.jubelse.com
             NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyAmDwdH5Ljev-_r_-_DlBLv4J7T5S8jwBk
             NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=lts-dev-ad6ef.firebaseapp.com
             NEXT_PUBLIC_FIREBASE_PROJECT_ID=lts-dev-ad6ef
