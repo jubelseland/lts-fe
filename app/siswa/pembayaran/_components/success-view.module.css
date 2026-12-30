@@ -126,6 +126,10 @@
   overflow-wrap: anywhere;
 }
 
+.discount {
+  color: #047857;
+}
+
 .total {
   font-size: 0.88rem;
   font-weight: 800;

@@ -23,6 +23,7 @@ import {
   isAttemptPaid,
   triggerBlobDownload,
 } from "@/lib/api/payments/payments.catalog";
+import { getBillScholarship } from "@/lib/api/payments/payments.scholarship";
 import {
   useDownloadBillReceipt,
   useStudentBill,
@@ -98,6 +99,10 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
   // Biaya yang ditanggung siswa hanya ada di bukti QRIS; fee_amount di riwayat bukan angka ini.
   const paidProofs = (proofsQuery.data ?? []).filter((proof) => proof.status === "paid");
   const adminFee = paidProofs.reduce((sum, proof) => sum + proof.payer_fee_amount, 0);
+  const scholarship = bill ? getBillScholarship(bill) : null;
+  // Nothing was paid on a fully covered bill, so it has no payment method to show.
+  const coveredByScholarship =
+    Boolean(scholarship?.fullyCovered) && paidAmount <= 0 && paidProofs.length === 0;
   const animatedAmount = useCountUp(
     paidAmount,
     undefined,
@@ -211,7 +216,9 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
               </p>
               <span className="relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
-                {bill.status || t("student_spp_paid")}
+                {coveredByScholarship
+                  ? t("student_spp_scholarship_full")
+                  : bill.status || t("student_spp_paid")}
               </span>
             </header>
 
@@ -229,7 +236,9 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
                 value={bill.bill_type?.name || "-"}
               />
               <NotaRow
-                label={t("student_spp_nota_date")}
+                label={
+                  coveredByScholarship ? t("student_spp_issued_date") : t("student_spp_nota_date")
+                }
                 value={
                   formatPaymentDateTime(
                     getPaymentPaidAt(latestPayment) || bill.issued_at,
@@ -239,10 +248,28 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
                   "-"
                 }
               />
-              <NotaRow
-                label={t("student_spp_nota_channel")}
-                value={getPaymentChannelLabel(receiptPaymentChannel, lang)}
-              />
+              {coveredByScholarship ? null : (
+                <NotaRow
+                  label={t("student_spp_nota_channel")}
+                  value={getPaymentChannelLabel(receiptPaymentChannel, lang)}
+                />
+              )}
+              {scholarship ? (
+                <>
+                  <NotaRow
+                    label={t("student_spp_original_amount")}
+                    value={formatIdr(scholarship.originalAmount)}
+                  />
+                  <NotaRow
+                    label={t("student_spp_scholarship")}
+                    value={`−${formatIdr(scholarship.discountAmount)}`}
+                    valueClassName="text-emerald-700"
+                  />
+                </>
+              ) : null}
+              {scholarship && paidProofs.length === 0 ? (
+                <NotaRow label={t("student_spp_success_total")} value={formatIdr(paidAmount)} />
+              ) : null}
               {paidProofs.length > 0 ? (
                 <>
                   <NotaRow label={t("student_spp_qris_principal")} value={formatIdr(paidAmount)} />
@@ -297,11 +324,19 @@ export function ReceiptSheet({ billId, open, onClose }: ReceiptSheetProps) {
   );
 }
 
-function NotaRow({ label, value }: { label: string; value: string }) {
+function NotaRow({
+  label,
+  value,
+  valueClassName = "text-slate-800",
+}: {
+  label: string;
+  value: string;
+  valueClassName?: string;
+}) {
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <dt className="shrink-0 text-xs text-slate-400">{label}</dt>
-      <dd className="max-w-[62%] text-right text-xs font-semibold break-all text-slate-800">
+      <dd className={`max-w-[62%] text-right text-xs font-semibold break-all ${valueClassName}`}>
         {value}
       </dd>
     </div>

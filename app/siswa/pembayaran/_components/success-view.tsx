@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
-import { CheckCheck } from "lucide-react";
+import { CheckCheck, GraduationCap } from "lucide-react";
 import {
   formatIdr,
   formatPaymentDateTime,
@@ -16,6 +16,7 @@ import type {
   StudentBillDetail,
   StudentPaymentProof,
 } from "@/lib/api/payments/payments.schemas";
+import { getBillScholarship } from "@/lib/api/payments/payments.scholarship";
 import { useTranslation } from "@/store/i18n-store";
 import { useCountUp } from "../_utils/use-count-up";
 import styles from "./success-view.module.css";
@@ -105,6 +106,10 @@ export function SuccessView({ bill, selectedChannel, proof, onHome }: SuccessVie
     formatPaymentDateTime(bill.issued_at, lang) ||
     "-";
   const pieces = useMemo(() => makeConfetti(`${bill.id}-${amount}`, 64), [amount, bill.id]);
+  const scholarship = getBillScholarship(bill);
+  // A fully covered bill was never paid, so there is no method and nothing "paid" to announce.
+  const coveredByScholarship = Boolean(scholarship?.fullyCovered) && !proof && amount <= 0;
+  const HeroIcon = coveredByScholarship ? GraduationCap : CheckCheck;
 
   return (
     <div className={`animate-in fade-in slide-in-from-bottom-3 ${styles.shell}`}>
@@ -136,14 +141,20 @@ export function SuccessView({ bill, selectedChannel, proof, onHome }: SuccessVie
       <section className={styles.hero} aria-label={t("student_spp_success_title")}>
         <div className={styles.checkWrap}>
           <span className={styles.check}>
-            <CheckCheck className="h-9 w-9" strokeWidth={2.6} aria-hidden />
+            <HeroIcon className="h-9 w-9" strokeWidth={2.4} aria-hidden />
           </span>
         </div>
 
         <span className={styles.kicker}>{t("student_spp_success_kicker")}</span>
-        <h2 className={styles.title}>{t("student_spp_success_title")}</h2>
+        <h2 className={styles.title}>
+          {coveredByScholarship
+            ? t("student_spp_success_title_scholarship")
+            : t("student_spp_success_title")}
+        </h2>
         <p className={styles.paid}>
-          {t("student_spp_success_paid").replace("{amount}", formatIdr(animatedAmount))}
+          {coveredByScholarship
+            ? t("student_spp_success_paid_scholarship")
+            : t("student_spp_success_paid").replace("{amount}", formatIdr(animatedAmount))}
         </p>
       </section>
 
@@ -157,14 +168,32 @@ export function SuccessView({ bill, selectedChannel, proof, onHome }: SuccessVie
           <span className={styles.label}>{t("student_spp_invoice")}</span>
           <span className={styles.value}>{bill.invoice_number || "-"}</span>
         </div>
+        {coveredByScholarship ? null : (
+          <div className={styles.row}>
+            <span className={styles.label}>{t("student_spp_nota_channel")}</span>
+            <span className={styles.value}>{getPaymentChannelLabel(method, lang)}</span>
+          </div>
+        )}
         <div className={styles.row}>
-          <span className={styles.label}>{t("student_spp_nota_channel")}</span>
-          <span className={styles.value}>{getPaymentChannelLabel(method, lang)}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.label}>{t("student_spp_nota_date")}</span>
+          <span className={styles.label}>
+            {coveredByScholarship ? t("student_spp_issued_date") : t("student_spp_nota_date")}
+          </span>
           <span className={styles.value}>{paidAt}</span>
         </div>
+        {scholarship ? (
+          <>
+            <div className={styles.row}>
+              <span className={styles.label}>{t("student_spp_original_amount")}</span>
+              <span className={styles.value}>{formatIdr(scholarship.originalAmount)}</span>
+            </div>
+            <div className={styles.row}>
+              <span className={styles.label}>{t("student_spp_scholarship")}</span>
+              <span className={`${styles.value} ${styles.discount}`}>
+                −{formatIdr(scholarship.discountAmount)}
+              </span>
+            </div>
+          </>
+        ) : null}
         {proof ? (
           <>
             <div className={styles.row}>
@@ -183,7 +212,9 @@ export function SuccessView({ bill, selectedChannel, proof, onHome }: SuccessVie
         </div>
         <div className={styles.row}>
           <span className={styles.label}>{t("student_spp_success_status")}</span>
-          <span className={styles.status}>{t("student_spp_paid")}</span>
+          <span className={styles.status}>
+            {coveredByScholarship ? t("student_spp_scholarship_full") : t("student_spp_paid")}
+          </span>
         </div>
       </section>
 
