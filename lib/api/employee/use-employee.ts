@@ -523,7 +523,7 @@ export function useEmployeeSquadAttendanceSummary(
  */
 export function useEmployeeSessionAttendance(
   sessionId?: string | number | null,
-  options?: { enabled?: boolean }
+  options?: { enabled?: boolean; refetchInterval?: number | false }
 ) {
   const id = sessionId ? String(sessionId).trim() : "";
   return useQuery({
@@ -542,7 +542,12 @@ export function useEmployeeSessionAttendance(
       }
     },
     enabled: Boolean(id) && (options?.enabled ?? true),
-    staleTime: 1000 * 60 * 2,
+    // Siswa scan QR / selfie dari HP sendiri; ambil ulang saat layar
+    // dibuka/difokus + polling supaya status terbaru ikut tampil.
+    staleTime: 10 * 1000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: options?.refetchInterval ?? false,
   });
 }
 

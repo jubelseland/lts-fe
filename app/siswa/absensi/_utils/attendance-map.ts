@@ -46,7 +46,15 @@ function asText(value: unknown): string {
 export function normalizeStatus(value?: unknown): AttendanceStatus | null {
   const status = asText(value).toLowerCase();
   if (!status) return null;
-  if (status === "hadir" || status === "present" || status === "h" || status === "selesai") {
+  if (
+    status === "hadir" ||
+    status === "present" ||
+    status === "h" ||
+    status === "selesai" ||
+    // Check-in selfie lewat toleransi disimpan backend sebagai "terlambat".
+    status === "terlambat" ||
+    status === "late"
+  ) {
     return "hadir";
   }
   if (status === "izin" || status === "permit" || status === "leave" || status === "i") {
