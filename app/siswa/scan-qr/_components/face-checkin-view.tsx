@@ -32,6 +32,7 @@ import {
   unwrapStudentSessions,
 } from "@/lib/api/students/student-session.utils";
 import { formatAttendanceErrorMessage } from "@/lib/api/coach/coach-checkin.utils";
+import { isAttendanceAlreadyRecorded } from "@/lib/api/students/self-attendance.utils";
 import { useTranslation } from "@/store/i18n-store";
 import { FaceGuideFrame } from "./face-scan-ring";
 import {
@@ -467,23 +468,18 @@ export function FaceCheckinView({ onSwitchToQr }: FaceCheckinViewProps) {
         (typeof session?.date === "string" && session.date) ||
         todayIso;
 
+      // Pesan backend jujur soal hasilnya, termasuk saat absen ini menimpa
+      // status alpa/izin/sakit dari pelatih ("tercatat Terlambat ...").
       setResult({
         success: true,
-        message: apiMessage || t("student_scan_already"),
+        message: apiMessage || t("student_scan_recorded"),
         sessionName,
         sessionDate,
       });
     } catch (error: unknown) {
-      const status = (error as { status?: number })?.status;
-      const rawMsg = String((error as { message?: string })?.message || "").toLowerCase();
-      const alreadyChecked =
-        status === 409 ||
-        rawMsg.includes("sudah") ||
-        rawMsg.includes("already") ||
-        rawMsg.includes("conflict") ||
-        rawMsg.includes("tercatat");
-
-      if (alreadyChecked) {
+      // Hanya "sudah tercatat hadir/terlambat" yang boleh tampil sebagai sukses.
+      // 409 lain (mis. ATTENDANCE_SET_BY_COACH) adalah penolakan.
+      if (isAttendanceAlreadyRecorded(error)) {
         setResult({
           success: true,
           message: t("student_scan_already"),

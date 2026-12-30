@@ -17,6 +17,8 @@ import {
   ScanFace,
 } from "lucide-react";
 import { useScanAttendanceQr } from "@/lib/api/students/use-students";
+import { isAttendanceAlreadyRecorded } from "@/lib/api/students/self-attendance.utils";
+import { useTranslation } from "@/store/i18n-store";
 import { GlassBottomSheet } from "@/components/ui/glass-bottom-sheet";
 import { useSectionBack } from "@/lib/nav/use-section-back";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
@@ -172,6 +174,7 @@ export function QrScannerView({ onSwitchToFace }: QrScannerViewProps) {
   const router = useRouter();
   const { goBack } = useSectionBack();
   const scanMutation = useScanAttendanceQr();
+  const { t } = useTranslation();
 
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [isInitializing, setIsInitializing] = useState(false);
@@ -288,6 +291,16 @@ export function QrScannerView({ onSwitchToFace }: QrScannerViewProps) {
       },
       onError: (err: any) => {
         processingRef.current = false;
+
+        // Sudah tercatat hadir/terlambat di sesi ini: bukan kegagalan.
+        if (isAttendanceAlreadyRecorded(err)) {
+          scanAudio.success();
+          const message = t("student_scan_already");
+          setScanResult({ success: true, message });
+          toast.success(t("student_scan_success"), { description: message });
+          return;
+        }
+
         scanAudio.error();
         console.warn("[Detail Error Scan dari Backend Laravel]:", err?.data || err?.message || err);
         

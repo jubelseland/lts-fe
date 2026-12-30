@@ -55,6 +55,8 @@ import {
   formatDateToIndonesian,
 } from "./attendance-helpers";
 
+const ATTENDANCE_POLL_MS = 10 * 1000;
+
 export function useAttendanceData() {
   const router = useRouter();
   const { goBack } = useSectionBack();
@@ -189,11 +191,26 @@ export function useAttendanceData() {
     ? String(matchingSession.id)
     : (requestedSessionId ? String(requestedSessionId) : null);
 
-  const { data: coachSessionAttendance, isLoading: isCoachAttendanceLoading } = useCoachSessionAttendance(sessionId, {
+  // Siswa bisa absen sendiri (scan QR / selfie + radius) dari HP-nya kapan
+  // saja selama sesi dibuka. Polling roster sesi hari ini supaya status itu
+  // ikut muncul di layar pelatih tanpa reload.
+  const attendanceRefetchInterval =
+    sessionId && selectedDate === toDateStr(new Date()) ? ATTENDANCE_POLL_MS : false;
+  const {
+    data: coachSessionAttendance,
+    isLoading: isCoachAttendanceLoading,
+    refetch: refetchCoachSessionAttendance,
+  } = useCoachSessionAttendance(sessionId, {
     enabled: Boolean(sessionId) && !isStaff,
+    refetchInterval: attendanceRefetchInterval,
   });
-  const { data: empSessionAttendance, isLoading: isEmpAttendanceLoading } = useEmployeeSessionAttendance(sessionId, {
+  const {
+    data: empSessionAttendance,
+    isLoading: isEmpAttendanceLoading,
+    refetch: refetchEmpSessionAttendance,
+  } = useEmployeeSessionAttendance(sessionId, {
     enabled: Boolean(sessionId) && isStaff,
+    refetchInterval: attendanceRefetchInterval,
   });
   const sessionAttendance = isStaff ? empSessionAttendance : coachSessionAttendance;
   const isAttendanceLoading = isStaff ? isEmpAttendanceLoading : isCoachAttendanceLoading;
@@ -946,8 +963,25 @@ export function useAttendanceData() {
     try {
       saveAttendanceToStorage(selectedDate, currentSquad.id, sessionId, currentAttendance);
       if (sessionId && currentSquad.students.length > 0) {
+        // Ambil roster terbaru dulu. Siswa yang sudah absen sendiri (QR / selfie)
+        // atau diubah staf lain tidak boleh ditimpa oleh state lokal yang usang.
+        let latestServerMap: Record<string, AttendanceStatus> = {};
+        try {
+          const latest = isStaff
+            ? await refetchEmpSessionAttendance()
+            : await refetchCoachSessionAttendance();
+          latestServerMap = getAttendanceRecordMap(latest.data);
+        } catch {}
+
         const promises = currentSquad.students.map(async (student) => {
           const status = currentAttendance[student.id];
+          const serverStatus = latestServerMap[student.id] ?? null;
+          // Sudah sama dengan server: tidak perlu dikirim ulang (menjaga
+          // status "terlambat" / sumber QR / selfie tetap utuh).
+          if (status === serverStatus) return;
+          // Server punya status lain dan pelatih tidak mengubahnya di layar ini:
+          // server yang terbaru (mis. siswa baru scan), jangan ditimpa.
+          if (serverStatus && !userEditsRef.current[student.id]) return;
           if (status) {
             if (isStaff) {
               return updateEmployeeSessionAttendance.mutateAsync({
