@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Sparkles,
   Clock,
-  CircleCheck,
 } from "lucide-react";
 import { EyeIcon } from "@/components/ui/eye";
 import { EyeOffIcon } from "@/components/ui/eye-off";
@@ -19,6 +18,7 @@ import {
   AuthLogo,
 } from "@/components/auth/auth-sheet";
 import { PasswordRecovery } from "@/components/auth/password-recovery";
+import { AuthNotice } from "@/components/auth/auth-notice";
 import { useLogin } from "@/lib/auth/use-login";
 import { loginInputSchema } from "@/lib/api/auth/auth.schemas";
 import { formatAuthErrorMessage } from "@/lib/auth/auth-error-message";
@@ -73,9 +73,18 @@ export default function AuthPage() {
     readStoredLoginLock,
   );
   const [now, setNow] = useState(() => Date.now());
+  /** Full length of the current lock, so the notice bar can drain from full. */
+  const [lockTotalMs, setLockTotalMs] = useState(() =>
+    lockedUntil === null ? 0 : Math.max(0, lockedUntil - Date.now()),
+  );
+  const [lockNoticeOpen, setLockNoticeOpen] = useState(true);
   const [justUnlocked, setJustUnlocked] = useState(false);
   const lockSecondsLeft = secondsUntil(lockedUntil, now);
   const isLocked = lockSecondsLeft > 0;
+  const lockProgress =
+    lockedUntil !== null && lockTotalMs > 0
+      ? (lockedUntil - now) / lockTotalMs
+      : 0;
 
   useEffect(() => {
     if (lockedUntil === null) return;
@@ -97,6 +106,8 @@ export default function AuthPage() {
     const deadline = current + seconds * 1000;
     setNow(current);
     setLockedUntil(deadline);
+    setLockTotalMs(seconds * 1000);
+    setLockNoticeOpen(true);
     setJustUnlocked(false);
     storeLoginLock(deadline);
   };
@@ -131,7 +142,7 @@ export default function AuthPage() {
       onError: (error) => {
         const retryAfter = loginRetryAfterSeconds(error);
         if (retryAfter !== null) {
-          // The banner above the button shows the countdown.
+          // The notice at the top and the button show the countdown.
           startLoginLock(retryAfter);
           return;
         }
@@ -379,46 +390,22 @@ export default function AuthPage() {
                 )}
               </div>
 
-              {isLocked && (
-                <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 animate-in fade-in duration-200">
-                  <Clock className="h-5 w-5 shrink-0 text-amber-600" />
-                  <div role="status" className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-amber-900">
-                      Terlalu banyak percobaan masuk
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-amber-800">
-                      Demi keamanan akun, tunggu sebentar sebelum mencoba
-                      lagi.
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-lg bg-amber-100 px-2.5 py-1 text-base font-extrabold tabular-nums text-amber-900">
-                    {formatCountdown(lockSecondsLeft)}
-                  </span>
-                </div>
-              )}
-
-              {!isLocked && justUnlocked && (
-                <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 animate-in fade-in duration-200">
-                  <CircleCheck className="h-5 w-5 shrink-0 text-emerald-600" />
-                  <div role="status" className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-emerald-900">
-                      Kamu sudah bisa masuk lagi
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-emerald-800">
-                      Periksa kembali identitas dan kata sandi, lalu tekan
-                      Masuk sekarang.
-                    </p>
-                  </div>
-                </div>
-              )}
-
               <div className="pt-1">
                 <button
                   type="submit"
                   disabled={isLoading || isLocked}
-                  className="w-full bg-[#BE1E2D] hover:bg-[#9E1724] active:scale-[0.98] text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition-all duration-150 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100 disabled:hover:bg-[#BE1E2D]"
+                  className={`w-full font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all duration-150 disabled:cursor-not-allowed disabled:active:scale-100 ${
+                    isLocked
+                      ? "bg-slate-100 text-slate-500 ring-1 ring-slate-200"
+                      : "bg-[#BE1E2D] hover:bg-[#9E1724] active:scale-[0.98] text-white shadow-md hover:shadow-lg cursor-pointer disabled:opacity-70 disabled:hover:bg-[#BE1E2D]"
+                  }`}
                 >
-                  <span className="text-sm font-extrabold tracking-wide uppercase tabular-nums">
+                  {isLocked && <Clock className="w-4 h-4" aria-hidden="true" />}
+                  <span
+                    className={`text-sm tracking-wide tabular-nums ${
+                      isLocked ? "font-semibold" : "font-extrabold uppercase"
+                    }`}
+                  >
                     {isLoading
                       ? "Sedang masuk…"
                       : isLocked
@@ -433,6 +420,33 @@ export default function AuthPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {view === "form" && isLocked && lockNoticeOpen && (
+        <AuthNotice
+          tone="warning"
+          title="Terlalu banyak percobaan masuk"
+          description={
+            <>
+              Demi keamanan akun, coba lagi dalam{" "}
+              <span className="font-semibold tabular-nums text-slate-900">
+                {formatCountdown(lockSecondsLeft)}
+              </span>
+            </>
+          }
+          progress={lockProgress}
+          onClose={() => setLockNoticeOpen(false)}
+        />
+      )}
+
+      {view === "form" && !isLocked && justUnlocked && (
+        <AuthNotice
+          tone="success"
+          title="Kamu sudah bisa masuk lagi"
+          description="Periksa identitas dan kata sandi, lalu masuk."
+          autoCloseMs={5000}
+          onClose={() => setJustUnlocked(false)}
+        />
       )}
 
       {view === "recovery" && (
