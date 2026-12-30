@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:auth": "node --test lib/auth/password-reset.test.mjs",
+    "test:auth": "node --test lib/auth/password-reset.test.mjs lib/auth/login-throttle.test.mjs",
     "e2e:auth": "node scripts/e2e-password-reset.mjs",
     "test:subscription": "node --test lib/subscription/rules.test.mjs",
     "test:marketplace": "node --test lib/api/marketplace/marketplace.sizes.test.mjs",

@@ -53,7 +53,7 @@ export function EditGuardianModal({
     }
     return [
       {
-        id: "father",
+        id: "new-father",
         name: "",
         relation: "Ayah",
         occupation: "",
@@ -61,7 +61,7 @@ export function EditGuardianModal({
         phone: "",
       },
       {
-        id: "mother",
+        id: "new-mother",
         name: "",
         relation: "Ibu",
         occupation: "",
@@ -93,7 +93,7 @@ export function EditGuardianModal({
     if (isOpen) {
       const activeId =
         initialGuardianId ||
-        (effectiveGuardiansList.length > 0 ? effectiveGuardiansList[0].id : "father");
+        (effectiveGuardiansList.length > 0 ? effectiveGuardiansList[0].id : "new-father");
 
       setSelectedGuardianId(activeId);
 
@@ -132,7 +132,7 @@ export function EditGuardianModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const activeId = selectedGuardianId || (effectiveGuardiansList[0]?.id ?? "father");
+    const activeId = selectedGuardianId || (effectiveGuardiansList[0]?.id ?? "new-father");
 
     setIsLoading(true);
     try {
@@ -144,6 +144,7 @@ export function EditGuardianModal({
       });
       onClose();
     } catch (error) {
+      // Keep the form open so the typed data is not lost; the page shows the error toast.
       console.error("Gagal memperbarui data wali:", error);
     } finally {
       setIsLoading(false);
@@ -267,9 +268,11 @@ export function EditGuardianModal({
                 <label className="flex items-center space-x-1.5 text-xs font-bold text-slate-700 mb-1.5">
                   <User className="w-3.5 h-3.5 text-sky-500" />
                   <span>Nama Orang Tua / Wali</span>
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
+                  required
                   value={formData.name}
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, name: e.target.value }))

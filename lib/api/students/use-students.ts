@@ -105,6 +105,20 @@ export function useUpdateStudentProfile() {
   });
 }
 
+export function useCreateStudentGuardian() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: Parameters<typeof studentsService.createStudentGuardian>[0]) => {
+      return await studentsService.createStudentGuardian(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["student", "guardians"] });
+      queryClient.invalidateQueries({ queryKey: ["student", "me"] });
+      queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+    },
+  });
+}
+
 export function useUpdateStudentGuardian() {
   const queryClient = useQueryClient();
   return useMutation({

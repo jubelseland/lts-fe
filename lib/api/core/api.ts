@@ -205,6 +205,11 @@ export async function fetchApi<T>(
 
   const apiError: any = new Error(errorMessage);
   apiError.status = statusCode;
+  // Only readable cross-origin when the backend lists it in CORS `exposed_headers`.
+  const retryAfter = Number(response.headers.get("Retry-After"));
+  if (statusCode === 429 && Number.isFinite(retryAfter) && retryAfter > 0) {
+    apiError.retryAfterSeconds = retryAfter;
+  }
   apiError.data = errorData;
   apiError.errors = errorData?.errors || errorData?.data?.errors;
   throw apiError;
