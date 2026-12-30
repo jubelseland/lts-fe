@@ -221,36 +221,13 @@ export default function MerchandisePage() {
     }
 
     return (
-      <>
-        <ProductGrid
-          products={categoryCards}
-          isFav={(id) => favoriteIds.has(id) || Boolean(products.find((item) => item.id === id)?.is_favorite)}
-          onToggleFav={toggleFav}
-          onAdd={handleAdd}
-          onOpen={(id) => router.push(`/siswa/merchandise/${id}`)}
-        />
-        <div className="mx-1 mt-2 flex items-center justify-between rounded-[24px] border border-slate-100 bg-white p-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#4f46e5]">
-              {t("student_merch_exclusive_collection")}
-            </p>
-            <p className="mt-1 text-sm font-bold text-slate-900">
-              {t("student_merch_world_cup")}
-            </p>
-            <p className="text-xs text-slate-500">
-              {t("student_merch_world_cup_desc")}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-slate-400">
-              {t("student_merch_start_from")}
-            </p>
-            <p className="text-sm font-black text-slate-900">
-              {formatPrice(categoryCards[0]?.price ?? 0, lang)}
-            </p>
-          </div>
-        </div>
-      </>
+      <ProductGrid
+        products={categoryCards}
+        isFav={(id) => favoriteIds.has(id) || Boolean(products.find((item) => item.id === id)?.is_favorite)}
+        onToggleFav={toggleFav}
+        onAdd={handleAdd}
+        onOpen={(id) => router.push(`/siswa/merchandise/${id}`)}
+      />
     );
   };
 
