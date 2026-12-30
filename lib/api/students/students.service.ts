@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { fetchApi } from "@/lib/api/core/api";
-import { type StudentProfileResponse } from "./students.schemas";
+import { type StudentGuardianRelation, type StudentProfileResponse } from "./students.schemas";
 import { preparePhotoFile } from "@/lib/utils/image-compression";
 
 export const studentsService = {
@@ -172,6 +172,24 @@ export const studentsService = {
         throw err;
       }
     }
+  },
+
+  /**
+   * Menambah ayah, ibu, atau wali yang belum tercatat (/api/v1/pwa/student/guardians).
+   * Ayah dan ibu masing-masing satu; mengirim ulang relasi yang sama memperbarui datanya.
+   */
+  createStudentGuardian: async (data: {
+    name: string;
+    relation: StudentGuardianRelation;
+    occupation?: string;
+    address?: string;
+    phone?: string;
+  }) => {
+    return await fetchApi<any>("/api/v1/pwa/student/guardians", {
+      method: "POST",
+      body: JSON.stringify(data),
+      requireAuth: true,
+    });
   },
 
   /**

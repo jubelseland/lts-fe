@@ -1,6 +1,7 @@
 import type { AuthUser } from "@/lib/api/auth/auth.schemas";
 import { resolveAvatarUrl } from "@/lib/auth/config";
 import { formatNik } from "@/lib/utils/format-nik";
+import type { StudentGuardianRelation } from "@/lib/api/students/students.schemas";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -8,6 +9,10 @@ export interface AccountGuardian {
   id: string;
   name: string;
   relation: string;
+  /** Backend relation code; decides which record a new entry creates. */
+  relationCode: StudentGuardianRelation;
+  /** True when the record exists in the backend and can be PATCHed by id. */
+  persisted: boolean;
   occupation: string;
   address: string;
   phone: string;
@@ -31,6 +36,8 @@ export interface StudentAccountView {
   phone: string;
   address: string;
   guardians: AccountGuardian[];
+  /** Guardians plus empty father/mother slots the student can still fill in. */
+  editableGuardians: AccountGuardian[];
   parents: {
     fatherName: string;
     fatherOccupation: string;
@@ -187,14 +194,30 @@ function normalizeAgeGroup(profile: UnknownRecord, user: UnknownRecord, age: str
   return numericAge >= 5 && numericAge <= 25 ? `U ${numericAge}` : "U 12";
 }
 
-function normalizeGuardian(value: unknown, fallbackId: string): AccountGuardian {
+const RELATION_LABELS: Record<StudentGuardianRelation, string> = {
+  father: "Ayah",
+  mother: "Ibu",
+  guardian: "Wali",
+};
+
+function relationCodeOf(code: unknown, label: string, fallbackId: string): StudentGuardianRelation {
+  const value = String(code || label || fallbackId).toLowerCase();
+  if (value === "father" || /ayah|father|bapak/.test(value)) return "father";
+  if (value === "mother" || /ibu|mother/.test(value)) return "mother";
+  return "guardian";
+}
+
+function normalizeGuardian(value: unknown, fallbackId: string, persisted = false): AccountGuardian {
   const guardian = record(value);
   const name = rawText(guardian.name, guardian.nama);
   const relation = rawText(guardian.relation, guardian.hubungan);
+  const relationCode = relationCodeOf(guardian.relation_code, relation, fallbackId);
   return {
     id: text(guardian.id, fallbackId),
     name: name || "-",
-    relation: relation || (fallbackId === "father" ? "Ayah" : fallbackId === "mother" ? "Ibu" : "Wali"),
+    relation: relation || RELATION_LABELS[relationCode],
+    relationCode,
+    persisted: persisted && Boolean(rawText(guardian.id)),
     occupation: rawText(guardian.occupation, guardian.pekerjaan),
     address: rawText(guardian.address, guardian.alamat),
     phone: rawText(guardian.phone, guardian.telepon, guardian.no_hp),
@@ -218,7 +241,7 @@ function normalizeGuardians(
 
   const guardians = source
     .map((guardian, index) =>
-      normalizeGuardian(guardian, `guardian-${index + 1}`),
+      normalizeGuardian(guardian, `guardian-${index + 1}`, true),
     )
     .filter((g) => g.name && g.name !== "-");
 
@@ -234,7 +257,7 @@ function normalizeGuardians(
       name: fatherName,
       relation: rawText(father.relation, father.hubungan) || "Ayah",
       occupation: rawText(father.occupation, father.pekerjaan, profile.father_occupation, profile.pekerjaan_ayah),
-      address: rawText(father.address, father.alamat, profile.address),
+      address: rawText(father.address, father.alamat),
       phone: rawText(father.phone, father.telepon, father.no_hp, profile.emergency_phone),
     }, "father"));
   }
@@ -246,12 +269,38 @@ function normalizeGuardians(
       name: motherName,
       relation: rawText(mother.relation, mother.hubungan) || "Ibu",
       occupation: rawText(mother.occupation, mother.pekerjaan, profile.mother_occupation, profile.pekerjaan_ibu),
-      address: rawText(mother.address, mother.alamat, profile.address),
+      address: rawText(mother.address, mother.alamat),
       phone: rawText(mother.phone, mother.telepon, mother.no_hp, profile.emergency_phone),
     }, "mother"));
   }
 
   return guardians;
+}
+
+function emptyGuardianSlot(relationCode: "father" | "mother"): AccountGuardian {
+  return {
+    id: `new-${relationCode}`,
+    name: "",
+    relation: RELATION_LABELS[relationCode],
+    relationCode,
+    persisted: false,
+    occupation: "",
+    address: "",
+    phone: "",
+  };
+}
+
+/** Father first, mother second, then other guardians; missing parents become empty slots. */
+function buildEditableGuardians(guardians: AccountGuardian[]) {
+  const father = guardians.find((g) => g.relationCode === "father");
+  const mother = guardians.find((g) => g.relationCode === "mother");
+  const others = guardians.filter((g) => g !== father && g !== mother);
+
+  return [
+    father ?? emptyGuardianSlot("father"),
+    mother ?? emptyGuardianSlot("mother"),
+    ...others,
+  ].map((g) => (g.name === "-" ? { ...g, name: "" } : g));
 }
 
 function findFatherAndMother(guardians: AccountGuardian[]) {
@@ -342,13 +391,14 @@ export function normalizeStudentAccount(
     phone: edits?.phone || text(profile.phone, profile.no_hp, profile.telepon, user.phone),
     address: edits?.address || text(profile.address, profile.alamat, user.address),
     guardians,
+    editableGuardians: buildEditableGuardians(guardians),
     parents: {
       fatherName: rawText(father?.name, profile.father_name, profile.nama_ayah) || "-",
       fatherOccupation: rawText(father?.occupation, profile.father_occupation, profile.pekerjaan_ayah) || "-",
       motherName: rawText(mother?.name, profile.mother_name, profile.nama_ibu) || "-",
       motherOccupation: rawText(mother?.occupation, profile.mother_occupation, profile.pekerjaan_ibu) || "-",
       emergencyPhone: rawText(father?.phone, mother?.phone, profile.emergency_phone, profile.guardian_phone) || "-",
-      parentsAddress: rawText(father?.address, mother?.address, profile.parent_address, profile.address) || "-",
+      parentsAddress: rawText(father?.address, mother?.address, profile.parent_address) || "-",
     },
   };
 }
