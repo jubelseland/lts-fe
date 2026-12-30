@@ -535,7 +535,10 @@ export function useCoachSessionDetail(sessionId?: string | null, options?: { ena
 /**
  * Hook untuk mengambil presensi sesi latihan pelatih (GET /api/v1/pwa/coach/sessions/:sessionId/attendance).
  */
-export function useCoachSessionAttendance(sessionId?: string | null, options?: { enabled?: boolean }) {
+export function useCoachSessionAttendance(
+  sessionId?: string | null,
+  options?: { enabled?: boolean; refetchInterval?: number | false },
+) {
   const id = sessionId ? String(sessionId).trim() : "";
   return useQuery({
     queryKey: ["coach", "sessions", id, "attendance"],
@@ -551,7 +554,12 @@ export function useCoachSessionAttendance(sessionId?: string | null, options?: {
       }
     },
     enabled: Boolean(id) && (options?.enabled ?? true),
-    staleTime: 30 * 1000,
+    // Siswa scan QR / selfie dari HP sendiri, jadi cache di HP pelatih tidak
+    // ikut ter-invalidate. Ambil ulang saat layar dibuka/difokus + polling.
+    staleTime: 10 * 1000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: options?.refetchInterval ?? false,
   });
 }
 

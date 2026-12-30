@@ -243,16 +243,19 @@ export function CreateEmployeeLeaveModal({
       onSuccess?.();
       onClose();
     } catch (err: any) {
+      const errorCode = typeof err?.data?.error_code === "string" ? err.data.error_code : "";
+      const apiMessage = typeof err?.data?.message === "string" ? err.data.message : "";
+      let title = "Gagal Mengirim Pengajuan";
       let msg = err?.message || "Gagal mengirim pengajuan cuti. Silakan coba lagi.";
-      if (
-        err?.status === 409 ||
-        msg.includes("employee.") ||
-        msg.toLowerCase().includes("conflict") ||
-        msg.toLowerCase().includes("bertabrakan")
-      ) {
-        msg = "Anda sudah memiliki pengajuan yang masih aktif atau bertabrakan pada rentang tanggal tersebut. Silakan pilih tanggal lain atau batalkan permohonan sebelumnya.";
+      if (errorCode === "LEAVE_DAILY_LIMIT") {
+        // Batas 1 pengajuan per hari kalender (bukan bentrok tanggal cuti):
+        // tampilkan pesan backend yang menyebut kapan bisa mengajukan lagi.
+        title = "Batas Pengajuan Harian";
+        msg = apiMessage || "Anda sudah mengajukan izin hari ini. Silakan ajukan lagi besok.";
+      } else if (msg.includes("employee.")) {
+        msg = "Gagal mengirim pengajuan cuti. Silakan coba lagi.";
       }
-      toast.error("Gagal Mengirim Pengajuan", {
+      toast.error(title, {
         id: toastId,
         description: msg,
         duration: 5000,
