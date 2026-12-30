@@ -8,6 +8,7 @@ import { EditBiodataModal, type StudentBiodataFormData } from "@/components/feat
 import { EditGuardianModal } from "@/components/features/student/edit-guardian-modal";
 import { useMe, useLogout } from "@/lib/auth/use-me";
 import {
+  useCreateStudentGuardian,
   useStudentGuardians,
   useStudentProfile,
   useUpdateStudentGuardian,
@@ -68,6 +69,7 @@ export default function StudentAccountPage() {
   const { data: apiGuardians } = useStudentGuardians();
   const updateProfileMutation = useUpdateStudentProfile();
   const updateGuardianMutation = useUpdateStudentGuardian();
+  const createGuardianMutation = useCreateStudentGuardian();
   const updatePhotoMutation = useUpdateStudentPhoto();
   const documentTypesQuery = useStudentDocumentTypes();
   const studentDocumentsQuery = useStudentDocuments();
@@ -251,37 +253,29 @@ export default function StudentAccountPage() {
   ) => {
     const toastId = toast.loading(t("profile_guardian_saving"));
     try {
-      const isNamedGuardian = ["father", "mother"].includes(String(guardianId));
-      if (!isNamedGuardian && !Number.isNaN(Number(guardianId))) {
-        await updateGuardianMutation.mutateAsync({ guardianId, payload: data });
-      } else {
-        const profilePayload: Record<string, unknown> = {};
-        if (String(guardianId) === "father") {
-          if (data.name !== undefined) profilePayload.father_name = data.name;
-          if (data.occupation !== undefined) profilePayload.father_occupation = data.occupation;
-        } else if (String(guardianId) === "mother") {
-          if (data.name !== undefined) profilePayload.mother_name = data.name;
-          if (data.occupation !== undefined) profilePayload.mother_occupation = data.occupation;
-        }
-        if (data.phone !== undefined) profilePayload.emergency_phone = data.phone;
-        if (data.address !== undefined) profilePayload.address = data.address;
+      const guardian = account.editableGuardians.find((g) => g.id === String(guardianId));
+      if (!guardian) throw new Error(t("profile_guardian_error"));
 
-        try {
-          await updateGuardianMutation.mutateAsync({ guardianId, payload: data });
-        } catch {
-          if (isNamedGuardian && Object.keys(profilePayload).length > 0) {
-            await updateProfileMutation.mutateAsync(profilePayload);
-          } else {
-            throw new Error("Guardian endpoint tidak tersedia untuk data wali ini.");
-          }
-        }
+      // A parent the SSB has not recorded yet has no backend id: create it instead of PATCHing a
+      // placeholder id, which used to 404 and silently fall back to overwriting the student's address.
+      if (guardian.persisted) {
+        await updateGuardianMutation.mutateAsync({ guardianId: guardian.id, payload: data });
+      } else {
+        await createGuardianMutation.mutateAsync({
+          name: data.name?.trim() ?? "",
+          relation: guardian.relationCode,
+          occupation: data.occupation,
+          address: data.address,
+          phone: data.phone,
+        });
       }
       setIsEditGuardianOpen(false);
       toast.success(t("profile_guardian_success"), { id: toastId, duration: 3500 });
     } catch (error: unknown) {
       console.error("Update data wali gagal:", error);
-      const message = error instanceof Error ? error.message : t("profile_guardian_error");
+      const message = error instanceof Error && error.message ? error.message : t("profile_guardian_error");
       toast.error(message, { id: toastId, duration: 4000 });
+      throw error;
     }
   };
 
@@ -500,7 +494,7 @@ export default function StudentAccountPage() {
       <EditGuardianModal
         isOpen={isEditGuardianOpen}
         onClose={() => setIsEditGuardianOpen(false)}
-        guardians={account.guardians}
+        guardians={account.editableGuardians}
         onSave={handleSaveGuardian}
       />
       <MobileDock />

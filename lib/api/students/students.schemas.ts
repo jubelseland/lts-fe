@@ -13,6 +13,9 @@ export const guardianSchema = z
   })
   .passthrough();
 
+/** Relations a student may add from the PWA (backend `StudentGuardian::RELATIONS`). */
+export type StudentGuardianRelation = "father" | "mother" | "guardian";
+
 export const studentProfileSchema = z
   .object({
     id: z.union([z.string(), z.number()]).optional().transform((v) => (v != null ? String(v) : undefined)),
