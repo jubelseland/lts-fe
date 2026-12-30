@@ -3,7 +3,14 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { User, Lock, ArrowRight, Sparkles } from "lucide-react";
+import {
+  User,
+  Lock,
+  ArrowRight,
+  Sparkles,
+  Clock,
+  CircleCheck,
+} from "lucide-react";
 import { EyeIcon } from "@/components/ui/eye";
 import { EyeOffIcon } from "@/components/ui/eye-off";
 import {
@@ -15,7 +22,37 @@ import { PasswordRecovery } from "@/components/auth/password-recovery";
 import { useLogin } from "@/lib/auth/use-login";
 import { loginInputSchema } from "@/lib/api/auth/auth.schemas";
 import { formatAuthErrorMessage } from "@/lib/auth/auth-error-message";
-import { emailFromLoginIdentifier } from "@/lib/auth/password-reset";
+import {
+  emailFromLoginIdentifier,
+  formatCountdown,
+  secondsUntil,
+} from "@/lib/auth/password-reset";
+import {
+  LOGIN_LOCK_STORAGE_KEY,
+  activeLoginLock,
+  loginRetryAfterSeconds,
+} from "@/lib/auth/login-throttle";
+
+function readStoredLoginLock(): number | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return activeLoginLock(
+      window.localStorage.getItem(LOGIN_LOCK_STORAGE_KEY),
+      Date.now(),
+    );
+  } catch {
+    return null;
+  }
+}
+
+function storeLoginLock(deadline: number | null) {
+  try {
+    if (deadline === null) window.localStorage.removeItem(LOGIN_LOCK_STORAGE_KEY);
+    else window.localStorage.setItem(LOGIN_LOCK_STORAGE_KEY, String(deadline));
+  } catch {
+    // Private mode: the countdown still runs, it just won't survive a reload.
+  }
+}
 
 export default function AuthPage() {
   const login = useLogin();
@@ -31,9 +68,42 @@ export default function AuthPage() {
   }>({});
   /** Email lupa kata sandi bertahan saat pengguna bolak-balik ke form login. */
   const [recoveryEmail, setRecoveryEmail] = useState("");
+  /** Batas waktu (ms) dari 429 login; tombol masuk terkunci sampai lewat. */
+  const [lockedUntil, setLockedUntil] = useState<number | null>(
+    readStoredLoginLock,
+  );
+  const [now, setNow] = useState(() => Date.now());
+  const [justUnlocked, setJustUnlocked] = useState(false);
+  const lockSecondsLeft = secondsUntil(lockedUntil, now);
+  const isLocked = lockSecondsLeft > 0;
+
+  useEffect(() => {
+    if (lockedUntil === null) return;
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= lockedUntil) {
+        window.clearInterval(timer);
+        setLockedUntil(null);
+        storeLoginLock(null);
+        setJustUnlocked(true);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [lockedUntil]);
+
+  const startLoginLock = (seconds: number) => {
+    const current = Date.now();
+    const deadline = current + seconds * 1000;
+    setNow(current);
+    setLockedUntil(deadline);
+    setJustUnlocked(false);
+    storeLoginLock(deadline);
+  };
 
   const handleLogin = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (isLocked) return;
 
     const parsed = loginInputSchema.safeParse({
       username,
@@ -50,6 +120,7 @@ export default function AuthPage() {
     }
 
     setFieldErrors({});
+    setJustUnlocked(false);
     login.mutate(parsed.data, {
       onSuccess: ({ user }) => {
         toast.success("Berhasil masuk", {
@@ -58,6 +129,12 @@ export default function AuthPage() {
         });
       },
       onError: (error) => {
+        const retryAfter = loginRetryAfterSeconds(error);
+        if (retryAfter !== null) {
+          // The banner above the button shows the countdown.
+          startLoginLock(retryAfter);
+          return;
+        }
         toast.error("Gagal masuk", {
           description: formatAuthErrorMessage(error),
           duration: 3500,
@@ -302,16 +379,53 @@ export default function AuthPage() {
                 )}
               </div>
 
+              {isLocked && (
+                <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 animate-in fade-in duration-200">
+                  <Clock className="h-5 w-5 shrink-0 text-amber-600" />
+                  <div role="status" className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-amber-900">
+                      Terlalu banyak percobaan masuk
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-amber-800">
+                      Demi keamanan akun, tunggu sebentar sebelum mencoba
+                      lagi.
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-lg bg-amber-100 px-2.5 py-1 text-base font-extrabold tabular-nums text-amber-900">
+                    {formatCountdown(lockSecondsLeft)}
+                  </span>
+                </div>
+              )}
+
+              {!isLocked && justUnlocked && (
+                <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 animate-in fade-in duration-200">
+                  <CircleCheck className="h-5 w-5 shrink-0 text-emerald-600" />
+                  <div role="status" className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-emerald-900">
+                      Kamu sudah bisa masuk lagi
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-emerald-800">
+                      Periksa kembali identitas dan kata sandi, lalu tekan
+                      Masuk sekarang.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="pt-1">
                 <button
                   type="submit"
-                  disabled={isLoading}
-                  className="w-full bg-[#BE1E2D] hover:bg-[#9E1724] active:scale-[0.98] text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition-all duration-150 cursor-pointer disabled:opacity-70"
+                  disabled={isLoading || isLocked}
+                  className="w-full bg-[#BE1E2D] hover:bg-[#9E1724] active:scale-[0.98] text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition-all duration-150 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100 disabled:hover:bg-[#BE1E2D]"
                 >
-                  <span className="text-sm font-extrabold tracking-wide uppercase">
-                    {isLoading ? "Sedang masuk…" : "Masuk sekarang"}
+                  <span className="text-sm font-extrabold tracking-wide uppercase tabular-nums">
+                    {isLoading
+                      ? "Sedang masuk…"
+                      : isLocked
+                        ? `Coba lagi dalam ${formatCountdown(lockSecondsLeft)}`
+                        : "Masuk sekarang"}
                   </span>
-                  {!isLoading && (
+                  {!isLoading && !isLocked && (
                     <ArrowRight className="w-4 h-4 text-white/80" />
                   )}
                 </button>

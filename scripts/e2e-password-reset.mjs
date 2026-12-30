@@ -16,11 +16,14 @@ mkdirSync(SHOTS, { recursive: true });
 
 const sent = [200, { success: true, message: "Jika email terdaftar, kode verifikasi telah dikirim ke email tersebut", data: null, meta: null }];
 const throttled = (seconds, message) => [429, { success: false, message, error_code: "RATE_LIMITED", errors: { retry_after_seconds: seconds } }];
+const wrongPassword = [422, { success: false, message: "Data yang dikirim tidak valid", error_code: "VALIDATION_ERROR", errors: { login: ["Email/username atau password salah."] } }];
+const loginThrottled = (seconds) => [429, { success: false, message: `Terlalu banyak percobaan. Coba lagi dalam ${seconds} detik.`, error_code: "RATE_LIMITED", errors: { retry_after_seconds: seconds } }];
 const wrongCode = [422, { success: false, message: "Kode verifikasi salah atau sudah kedaluwarsa. Minta kode baru bila perlu.", error_code: "VALIDATION_ERROR", errors: null }];
 
 /** Server tiruan: `state.forgot` / `state.reset` menimpa balasan; kode yang benar 123456. */
 function respond(state, method, pathname, body) {
   const p = pathname.replace(/^\/api(\/v1)?/, "");
+  if (p === "/auth/login") return state.login ?? wrongPassword;
   if (p === "/auth/forgot-password") return state.forgot ?? sent;
   if (p === "/auth/reset-password") {
     if (state.reset) return state.reset;
@@ -256,6 +259,52 @@ try {
     await t.submit();
     check("pesan sandi dari backend tampil", await t.waitFor("kata sandi terlalu umum", 10000));
     check("tetap di langkah kata sandi baru", (await t.has("buat kata sandi baru")) && !(await t.has("cek email kamu")));
+  });
+
+  /** Dari layar sambutan ke form login dengan identitas dan sandi terisi. */
+  const openLogin = async (t) => {
+    await t.go("/");
+    check("layar sambutan tampil", await t.waitFor("log in", 180000));
+    await t.click("Log In");
+    check("form login tampil", await t.waitFor("masuk sekarang"));
+    await t.type("#login-identifier", EMAIL);
+    await t.type("#login-secret", "salah-sekali");
+  };
+  const loginButton = (t) => t.evaluate(`(() => { const b = document.querySelector("form button[type=submit]"); return b ? { label: b.innerText, disabled: b.disabled } : null; })()`);
+
+  await scenario(browser, "L1. Sandi salah dikirim sekali, tanpa coba ulang sebagai pelatih/pegawai", {}, async (t) => {
+    await openLogin(t);
+    await t.submit();
+    check("pesan sandi salah tampil", await t.waitFor("password salah", 10000));
+    check("hanya satu request login", t.calls("/auth/login").length === 1);
+  });
+
+  await scenario(browser, "L2. Login dibatasi: hitung mundur lalu bisa masuk lagi", { login: loginThrottled(5) }, async (t) => {
+    await openLogin(t);
+    await t.submit();
+    check("banner batas percobaan tampil", await t.waitFor("terlalu banyak percobaan masuk", 10000));
+    check("hanya satu request login", t.calls("/auth/login").length === 1);
+    const locked = await loginButton(t);
+    check(`tombol terkunci dengan hitung mundur (${locked?.label})`, locked?.disabled === true && /coba lagi dalam 0:0[1-5]/i.test(locked?.label ?? ""));
+    await t.shot("L2-terkunci");
+    await t.submit();
+    check("enter saat terkunci tidak mengirim request", t.calls("/auth/login").length === 1);
+    check("pemberitahuan bisa masuk lagi tampil", await t.waitFor("kamu sudah bisa masuk lagi", 12000));
+    const unlocked = await loginButton(t);
+    check("tombol aktif lagi", unlocked?.disabled === false && /masuk sekarang/i.test(unlocked?.label ?? ""));
+    await t.shot("L2-terbuka");
+  });
+
+  await scenario(browser, "L3. Hitung mundur tetap ada setelah halaman dimuat ulang", { login: loginThrottled(90) }, async (t) => {
+    await openLogin(t);
+    await t.submit();
+    check("banner batas percobaan tampil", await t.waitFor("terlalu banyak percobaan masuk", 10000));
+    await t.go("/");
+    check("layar sambutan tampil lagi", await t.waitFor("log in", 60000));
+    await t.click("Log In");
+    check("banner masih tampil setelah muat ulang", await t.waitFor("terlalu banyak percobaan masuk", 10000));
+    const locked = await loginButton(t);
+    check(`menit tampil sebagai m:ss (${locked?.label})`, locked?.disabled === true && /coba lagi dalam 1:[23]\d/i.test(locked?.label ?? ""));
   });
 } finally {
   chrome.kill();

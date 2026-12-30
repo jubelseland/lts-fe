@@ -39,14 +39,28 @@ import { parseSubscription } from "@/lib/subscription/rules";
 
 export { homePathForUser };
 
+interface AuthErrorDetails {
+  status?: number;
+  errors?: unknown;
+  retryAfterSeconds?: number;
+}
+
 export class AuthError extends Error {
-  constructor(message: string) {
+  status?: number;
+  errors?: unknown;
+  retryAfterSeconds?: number;
+
+  constructor(message: string, details: AuthErrorDetails = {}) {
     super(message);
     this.name = "AuthError";
+    this.status = details.status;
+    this.errors = details.errors;
+    this.retryAfterSeconds = details.retryAfterSeconds;
   }
 }
 
 import { z } from "zod";
+import { isLoginThrottled } from "@/lib/auth/login-throttle";
 
 function toAuthError(error: unknown, fallback: string) {
   if (error instanceof AuthError) return error;
@@ -75,14 +89,22 @@ function toAuthError(error: unknown, fallback: string) {
     /too many (attempts|requests)/i.test(msg) ||
     /throttle/i.test(msg)
   ) {
+    // Status and wait time stay on the error so the login page can count down.
+    const details: AuthErrorDetails = {
+      status: 429,
+      errors: (error as any)?.errors,
+      retryAfterSeconds: (error as any)?.retryAfterSeconds,
+    };
     const matchSeconds = msg.match(/(\d+)\s*(?:seconds?|detik|s\b)/i);
     if (matchSeconds) {
       return new AuthError(
         `Terlalu banyak percobaan masuk. Harap tunggu ${matchSeconds[1]} detik sebelum mencoba kembali.`,
+        details,
       );
     }
     return new AuthError(
       "Terlalu banyak percobaan masuk. Harap tunggu beberapa saat sebelum mencoba kembali.",
+      details,
     );
   }
 
@@ -250,48 +272,37 @@ export async function loginRequest(input: LoginInput): Promise<LoginResponse> {
     try {
       response = await authService.login(parsed);
     } catch (firstErr: any) {
-      // Jika login tanpa active_actor gagal, otomatis coba coach lalu employee
-      if (!parsed.active_actor) {
-        try {
-          response = await authService.login({
-            ...parsed,
-            active_actor: "coach",
-          });
-          effectiveActor = "coach";
-        } catch {
-          try {
-            response = await authService.login({
-              ...parsed,
-              active_actor: "employee",
-            });
-            effectiveActor = "employee";
-          } catch {
-            throw firstErr;
-          }
-        }
-      } else if (parsed.active_actor === "coach") {
-        try {
-          response = await authService.login({
-            ...parsed,
-            active_actor: "employee",
-          });
-          effectiveActor = "employee";
-        } catch {
-          throw firstErr;
-        }
-      } else if (parsed.active_actor === "employee") {
-        try {
-          response = await authService.login({
-            ...parsed,
-            active_actor: "coach",
-          });
-          effectiveActor = "coach";
-        } catch {
-          throw firstErr;
-        }
-      } else {
+      // Retrying only spends more of the 5-per-minute limit: a throttled login stays throttled,
+      // and a wrong password (422 VALIDATION_ERROR) is rejected before the actor is checked.
+      if (
+        isLoginThrottled(firstErr) ||
+        firstErr?.data?.error_code === "VALIDATION_ERROR"
+      ) {
         throw firstErr;
       }
+
+      // Jika login tanpa active_actor gagal, otomatis coba coach lalu employee
+      const fallbackActors: ("coach" | "employee")[] = !parsed.active_actor
+        ? ["coach", "employee"]
+        : parsed.active_actor === "coach"
+          ? ["employee"]
+          : parsed.active_actor === "employee"
+            ? ["coach"]
+            : [];
+
+      for (const actor of fallbackActors) {
+        try {
+          response = await authService.login({
+            ...parsed,
+            active_actor: actor,
+          });
+          effectiveActor = actor;
+          break;
+        } catch (fallbackErr) {
+          if (isLoginThrottled(fallbackErr)) throw fallbackErr;
+        }
+      }
+      if (!response) throw firstErr;
     }
 
     return toLoginResponse(response, parsed.username, effectiveActor);
