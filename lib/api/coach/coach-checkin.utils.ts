@@ -216,13 +216,6 @@ export function formatAttendanceErrorMessage(
     .toUpperCase()
     .trim();
 
-  // Pelatih sudah mengoreksi absen mandiri siswa: pesan backend menyebut
-  // status dari pelatih. Jangan sampai tertangkap cek "sudah" di bawah dan
-  // berubah jadi "sudah tercatat" (seolah hadir).
-  if (errorCode === "ATTENDANCE_SET_BY_COACH") {
-    return rawMsg || "Status absensi Anda sudah ditetapkan pelatih. Hubungi pelatih jika ini keliru.";
-  }
-
   // Cek pesan teknis method not allowed (405)
   if (rawMsg.includes("method is not supported") || status === 405) {
     return "Metode pengiriman absensi tidak didukung.";

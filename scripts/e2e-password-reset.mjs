@@ -305,6 +305,11 @@ try {
     check("banner masih tampil setelah muat ulang", await t.waitFor("terlalu banyak percobaan masuk", 10000));
     const locked = await loginButton(t);
     check(`menit tampil sebagai m:ss (${locked?.label})`, locked?.disabled === true && /coba lagi dalam 1:[23]\d/i.test(locked?.label ?? ""));
+    await t.shot("L3-notifikasi");
+    await t.evaluate(`document.querySelector('[aria-label="Tutup notifikasi"]')?.click()`);
+    await sleep(600);
+    check("notifikasi bisa ditutup", !(await t.has("terlalu banyak percobaan masuk")));
+    check("tombol tetap terkunci setelah notifikasi ditutup", (await loginButton(t))?.disabled === true);
   });
 } finally {
   chrome.kill();

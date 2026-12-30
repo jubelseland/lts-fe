@@ -469,7 +469,7 @@ export function FaceCheckinView({ onSwitchToQr }: FaceCheckinViewProps) {
         todayIso;
 
       // Pesan backend jujur soal hasilnya, termasuk saat absen ini menimpa
-      // status alpa/izin/sakit dari pelatih ("tercatat Terlambat ...").
+      // status alpa/izin/sakit dari pelatih ("tercatat Hadir/Terlambat ...").
       setResult({
         success: true,
         message: apiMessage || t("student_scan_recorded"),
@@ -478,7 +478,7 @@ export function FaceCheckinView({ onSwitchToQr }: FaceCheckinViewProps) {
       });
     } catch (error: unknown) {
       // Hanya "sudah tercatat hadir/terlambat" yang boleh tampil sebagai sukses.
-      // 409 lain (mis. ATTENDANCE_SET_BY_COACH) adalah penolakan.
+      // Error lain adalah penolakan.
       if (isAttendanceAlreadyRecorded(error)) {
         setResult({
           success: true,
