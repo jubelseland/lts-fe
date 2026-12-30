@@ -11,6 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 
+const FUTURE_YEARS_IN_DROPDOWN = 10;
+
 function Calendar({
   className,
   classNames,
@@ -20,15 +22,25 @@ function Calendar({
   locale,
   formatters,
   components,
+  endMonth,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const defaultClassNames = getDefaultClassNames();
+  // With a year dropdown, react-day-picker stops navigation at the end of the
+  // current year unless endMonth is set, so future schedules would be unreachable.
+  const hasYearDropdown = captionLayout === "dropdown" || captionLayout === "dropdown-years";
+  const resolvedEndMonth =
+    endMonth ??
+    (hasYearDropdown
+      ? new Date(new Date().getFullYear() + FUTURE_YEARS_IN_DROPDOWN, 11, 31)
+      : undefined);
 
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      endMonth={resolvedEndMonth}
       className={cn(
         "group/calendar bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
