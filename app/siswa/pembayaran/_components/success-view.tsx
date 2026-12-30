@@ -82,13 +82,13 @@ function getBillPayments(bill: StudentBill) {
     : [];
 }
 
+/** Tagihan yang ditanggung penuh beasiswa bernilai Rp0; jangan jatuh ke nominal sebelum potongan. */
 function settledAmount(bill: StudentBill) {
   const latest = getBillPayments(bill)[0];
   const candidates = [
     getPaymentAmount(latest),
     bill.total_paid,
     bill.amount_due,
-    bill.original_amount,
   ];
   return candidates.find((value) => typeof value === "number" && value > 0) ?? 0;
 }
