@@ -85,7 +85,7 @@ export function extractStudentId(item: any): string | null {
 
 export function mapAttendanceStatus(val: unknown): AttendanceStatus {
   const s = String(val ?? "").toLowerCase().replace(/[-\s]/g, "_");
-  // Backend menyimpan check-in selfie yang lewat toleransi sebagai "terlambat";
+  // Backend menyimpan absen mandiri setelah jam mulai sesi sebagai "terlambat";
   // UI pelatih hanya punya 4 status, jadi dihitung Hadir.
   if (["hadir", "present", "attendance", "attended", "h", "1", "true", "masuk", "terlambat", "late"].includes(s)) return "Hadir";
   if (["sakit", "sick", "ill", "s"].includes(s)) return "Sakit";

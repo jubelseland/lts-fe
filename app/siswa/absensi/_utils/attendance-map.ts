@@ -51,7 +51,7 @@ export function normalizeStatus(value?: unknown): AttendanceStatus | null {
     status === "present" ||
     status === "h" ||
     status === "selesai" ||
-    // Check-in selfie lewat toleransi disimpan backend sebagai "terlambat".
+    // Absen mandiri setelah jam mulai sesi disimpan backend sebagai "terlambat".
     status === "terlambat" ||
     status === "late"
   ) {
