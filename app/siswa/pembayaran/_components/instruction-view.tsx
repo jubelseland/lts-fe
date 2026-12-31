@@ -14,6 +14,7 @@ import {
   getBillTitle,
   getPaymentChannelLabel,
 } from "@/lib/api/payments/payments.catalog";
+import { isVaPending } from "@/lib/api/payments/payments.flow";
 import type { StudentBill, StudentPaymentProof } from "@/lib/api/payments/payments.schemas";
 import { useTranslation } from "@/store/i18n-store";
 import { useCountUp } from "../_utils/use-count-up";
@@ -29,7 +30,7 @@ const QRIS_LOGO_SRC = "https://upload.wikimedia.org/wikipedia/commons/e/e1/QRIS_
 
 interface InstructionViewProps {
   bill: StudentBill;
-  /** Bukti QRIS yang menunggu verifikasi. Tanpa ini, yang menunggu adalah BTN VA. */
+  /** Bukti QRIS yang menunggu verifikasi. */
   proof: StudentPaymentProof | null;
   isCheckingStatus: boolean;
   onCheckStatus: () => void;
@@ -46,10 +47,12 @@ export function InstructionView({
   const tenantName = (ssbProfile?.name?.trim() || "Liga Top Skor").replace(/\bSSB\b/g, "Akademi");
   const [copied, setCopied] = useState(false);
   const billName = bill.bill_type?.name?.trim() || getBillTitle(bill, lang);
+  // VA hanya bila memang ada attempt BTN yang berjalan; sisanya menunggu verifikasi umum.
+  const mode = proof ? "qris" : isVaPending(bill) ? "va" : "review";
   const amount = proof ? proof.total_amount : getBillPayAmount(bill);
   const animatedAmount = useCountUp(amount, undefined, bill.id);
 
-  const paymentCode = proof ? "" : getAttemptPaymentCode(null, bill, "va");
+  const paymentCode = mode === "va" ? getAttemptPaymentCode(null, bill, "va") : "";
   const displayCode = paymentCode
     ? formatPaymentCode(paymentCode)
     : t("student_spp_btn_va_pending_code");
@@ -74,10 +77,14 @@ export function InstructionView({
     <div className={`animate-in fade-in slide-in-from-bottom-3 ${styles.shell}`}>
       <section className={styles.panel} aria-label={t("student_spp_waiting_payment")}>
         <span className={styles.kicker}>
-          {proof ? t("student_spp_pending_qris") : t("student_spp_pending_transfer")}
+          {mode === "qris"
+            ? t("student_spp_pending_qris")
+            : mode === "va"
+              ? t("student_spp_pending_transfer")
+              : t("student_spp_pending_review")}
         </span>
         <h2 className={styles.title}>
-          {proof ? t("student_spp_qris_waiting_title") : getPaymentChannelLabel("va", lang)}
+          {mode === "va" ? getPaymentChannelLabel("va", lang) : t("student_spp_qris_waiting_title")}
         </h2>
         <div className={styles.meta}>
           <p className={styles.billName}>{billName}</p>
@@ -90,11 +97,15 @@ export function InstructionView({
         </div>
 
         <span className={styles.label}>
-          {proof ? t("student_spp_qris_total_transferred") : t("student_spp_total_to_pay")}
+          {mode === "qris"
+            ? t("student_spp_qris_total_transferred")
+            : mode === "va"
+              ? t("student_spp_total_to_pay")
+              : t("student_spp_review_amount")}
         </span>
         <p className={styles.amount}>{formatIdr(animatedAmount)}</p>
 
-        {!proof ? (
+        {mode === "va" ? (
           <>
             <div className={styles.glass}>
               <div className={styles.glassTop}>
@@ -131,6 +142,17 @@ export function InstructionView({
           </>
         ) : null}
       </section>
+
+      {mode === "review" ? (
+        <div className={styles.sheet}>
+          <div className={`${styles.qrisPending} ${styles.reviewPending}`} role="status">
+            <span className={styles.qrisPendingIcon} aria-hidden="true">
+              <Clock3 />
+            </span>
+            <p>{t("student_spp_review_waiting")}</p>
+          </div>
+        </div>
+      ) : null}
 
       {proof ? (
         <div className={styles.sheet}>

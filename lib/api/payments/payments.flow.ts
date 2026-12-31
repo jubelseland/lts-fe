@@ -1,48 +1,37 @@
 import { isBillCancelled, isBillPaid } from "./payments.catalog";
+import { getPendingPaymentKind } from "./payments.pending";
 import type { StudentBill, StudentBillDetail, StudentPaymentProof } from "./payments.schemas";
-
-/** payment_status menggambarkan BTN VA; nilai ini berarti VA sedang berjalan. */
-const VA_IN_PROGRESS = ["active", "processing", "unknown", "review_required"];
 
 export type BillFlow =
   | { kind: "paid" }
   | { kind: "cancelled" }
   | { kind: "proof_pending"; proof: StudentPaymentProof }
   | { kind: "va_pending" }
+  /** Ada pembayaran yang menunggu, tetapi bukan bukti QRIS di daftar bukti dan bukan VA. */
+  | { kind: "review_pending" }
   | { kind: "payable"; rejected: StudentPaymentProof | null };
 
 function code(value: string | null | undefined) {
   return String(value || "").trim().toLowerCase();
 }
 
-function attemptsOf(bill: StudentBill | StudentBillDetail) {
-  return "payment_attempts" in bill && Array.isArray(bill.payment_attempts)
-    ? bill.payment_attempts
-    : [];
-}
-
 export function isBillSettled(bill: StudentBill) {
   return code(bill.status_code) === "paid" || isBillPaid(bill);
 }
 
-export function isVaPending(bill: StudentBill | StudentBillDetail) {
-  if (isBillSettled(bill) || isBillCancelled(bill)) return false;
-
-  const attempts = attemptsOf(bill);
-  const pending = attempts.filter((attempt) => code(attempt.status_code) === "pending");
-  if (pending.some((attempt) => attempt.provider === "btn_snap")) return true;
-
-  const attemptStatus = code(bill.payment_attempt_status);
-  if (VA_IN_PROGRESS.includes(code(bill.payment_status))) {
-    return attemptStatus !== "failed" && attemptStatus !== "paid";
-  }
-  return false;
+function pendingKindOf(bill: StudentBill | StudentBillDetail) {
+  if (isBillSettled(bill) || isBillCancelled(bill)) return null;
+  return getPendingPaymentKind(bill);
 }
 
-/** Ada pembayaran (QRIS atau VA) yang masih menunggu. */
+/** Hanya attempt BTN yang masih pending; status BTN lama tidak dihitung. */
+export function isVaPending(bill: StudentBill | StudentBillDetail) {
+  return pendingKindOf(bill) === "va";
+}
+
+/** Ada pembayaran (QRIS, VA, atau lainnya) yang masih menunggu. */
 export function hasPendingPayment(bill: StudentBill | StudentBillDetail) {
-  if (isBillSettled(bill) || isBillCancelled(bill)) return false;
-  return code(bill.payment_attempt_status) === "pending" || isVaPending(bill);
+  return pendingKindOf(bill) !== null;
 }
 
 /** BTN VA hanya untuk tagihan yang belum pernah dibayar; sisa cicilan hanya lewat QRIS. */
@@ -60,15 +49,11 @@ export function resolveBillFlow(
 
   const latest = proofs[0] ?? null;
   if (latest?.status === "pending") return { kind: "proof_pending", proof: latest };
-  if (isVaPending(bill)) return { kind: "va_pending" };
 
-  // Menunggu tetapi bukan QRIS: menurut kontrak, itu pembayaran BTN VA.
-  const qrisPending = attemptsOf(bill).some(
-    (attempt) => attempt.provider === "qris_platform" && code(attempt.status_code) === "pending",
-  );
-  if (code(bill.payment_attempt_status) === "pending" && !qrisPending) {
-    return { kind: "va_pending" };
-  }
+  const pending = pendingKindOf(bill);
+  if (pending === "va") return { kind: "va_pending" };
+  // Backend menolak pembayaran baru selama masih ada attempt pending.
+  if (pending) return { kind: "review_pending" };
 
   return { kind: "payable", rejected: latest?.status === "failed" ? latest : null };
 }

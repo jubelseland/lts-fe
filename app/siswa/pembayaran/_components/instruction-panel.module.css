@@ -342,6 +342,13 @@
   height: 20px;
 }
 
+/* Tanpa logo QRIS di atasnya, garis pemisah tidak diperlukan. */
+.reviewPending {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0;
+}
+
 .qrisPending p {
   margin: 0;
   font-size: 0.82rem;
