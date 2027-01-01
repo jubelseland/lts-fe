@@ -1,5 +1,6 @@
 import { resolveAvatarUrl } from "@/lib/auth/config";
 import { toPwaMediaUrl } from "@/lib/media/pwa-media";
+import { htmlToText } from "@/lib/text/html-to-text";
 import type { LanguageCode } from "@/lib/i18n/dictionaries";
 import type {
   CreateMarketplaceOrderItem,
@@ -137,7 +138,7 @@ export function productMatchesSearch(
     [
       pickLocalized(product.name, lang),
       pickLocalized(product.name, otherLang),
-      pickLocalized(product.description, lang),
+      htmlToText(pickLocalized(product.description, lang)),
       pickLocalized(product.category?.name, lang),
       pickLocalized(product.category?.name, otherLang),
       product.category?.code,
