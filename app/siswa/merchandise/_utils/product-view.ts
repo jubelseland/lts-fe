@@ -1,5 +1,6 @@
 import type { MerchProduct } from "@/lib/data/merchandise";
 import type { LanguageCode } from "@/lib/i18n/dictionaries";
+import { containsHtml, htmlToText } from "@/lib/text/html-to-text";
 import {
   getProductTotalStock,
   pickLocalized,
@@ -156,7 +157,8 @@ export function toProductView(
       reviews: 0,
       sizes,
       colors: [],
-      description: pickLocalized(product.description, lang),
+      // Deskripsi dari editor admin berupa HTML; kartu dan ringkasan butuh teks polos.
+      description: toPlainDescription(pickLocalized(product.description, lang)),
       badge: category,
       inStock: stockQuantity > 0,
       stockQuantity,
@@ -164,6 +166,10 @@ export function toProductView(
       variantCount: variants.length,
     },
   };
+}
+
+function toPlainDescription(value: string) {
+  return containsHtml(value) ? htmlToText(value) : value;
 }
 
 export function toCardProduct(product: MarketplaceProduct, lang: LanguageCode = "id") {
