@@ -14,7 +14,8 @@ import {
   useToggleMarketplaceFavorite,
 } from "@/lib/api/marketplace/use-marketplace";
 import { formatPrice } from "../_utils/format-price";
-import { marketplaceErrorMessage } from "@/lib/api/marketplace/marketplace.catalog";
+import { marketplaceErrorMessage, pickLocalized } from "@/lib/api/marketplace/marketplace.catalog";
+import { AnnouncementRichText } from "@/components/features/announcements/announcement-rich-text";
 import { nextPickedSize } from "@/lib/api/marketplace/marketplace.sizes";
 import {
   buildAddCartPayload,
@@ -111,6 +112,8 @@ export default function MerchandiseDetailPage() {
     (productView.options.length > 1 && activeOption?.kind === "variant"
       ? activeOption.name
       : product.shortName);
+  // `product.description` sudah teks polos; tampilan memakai HTML asli dari admin.
+  const descriptionHtml = rawProduct ? pickLocalized(rawProduct.description, lang) : "";
   const longDescription = (product.description?.trim().length ?? 0) > 140;
 
   const canAdd = displayStock > 0;
@@ -310,7 +313,7 @@ export default function MerchandiseDetailPage() {
           <div className="mt-5">
             <h3 className="text-sm font-bold text-slate-900">{t("student_merch_description")}</h3>
             <div className={cn("relative overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] mt-1.5", longDescription && !expanded ? "max-h-[66px]" : "max-h-[260px]")}>
-              <p className="text-sm text-slate-500 leading-relaxed whitespace-pre-wrap">{product.description}</p>
+              <AnnouncementRichText content={descriptionHtml || product.description} className="text-slate-500" />
               {longDescription && !expanded && <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none" />}
             </div>
             {longDescription && (
