@@ -150,7 +150,8 @@ function pageFeature(pathname: string, viewer: Viewer): Feature | null {
     siswa: {
       "scan-qr": "training",
       raport: "achievement",
-      turnamen: "tournament",
+      // Halaman Prestasi (memanggil /pwa/student/achievements), bukan turnamen internal.
+      turnamen: "achievement",
       merchandise: "marketplace",
       keranjang: "marketplace",
       pembayaran: "student_billing",
